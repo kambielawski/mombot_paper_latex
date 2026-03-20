@@ -80,16 +80,16 @@ biological discovery ultimately requires
 physical interaction with living matter, and over the past two decades, embodied AI in the form of 
 intelligent robotic experimentation systems has become a prominent collaborator in laboratories globally. 
 In all basic sciences, closed-loop experimentation has been achieved by coupling automated experimental 
-design and learning algorithms to physical hardware to execute experiments. In chemistry 
-\cite{kingFunctionalGenomicHypothesis2004, saitoh2008, coleyAutonomousDiscoveryChemical2020,
-burgerMobileRoboticChemist2020}, physics \cite{wigleyFastMachinelearningOnline2016, 
+design and learning algorithms to physical hardware to execute experiments. In chemistry
+\cite{kingFunctionalGenomicHypothesis2004, saitoh2008, rochChemOS2018, coleyAutonomousDiscoveryChemical2020,
+burgerMobileRoboticChemist2020, volkAlphaFlowAutonomousDiscovery2023}, physics \cite{wigleyFastMachinelearningOnline2016,
 roccaprioreAutomatedExperiment4DSTEM2022}, materials science
-\cite{taborAcceleratingDiscoveryMaterials2018, nikolaevAutonomyMaterialsResearch2016, 
-xueAcceleratedSearchMaterials2016, szymanskiAutonomousLaboratoryAccelerated2023, volkAlphaFlowAutonomousDiscovery2023}, 
-molecular biology \cite{proteinEngineering2023, yangActiveLearningassistedDirected2025}, and 
-many other disciplines \cite{langleyIntegratedSystemsComputational2024, gowerUseAIRoboticSystems2024, cooperAcceleratingDiscoveryNatural2025}, 
-scientists and engineers have implemented scientifically fruitful 
-autonomous experimentation systems. Most relevantly, in synthetic biology, these systems have been 
+\cite{xueAcceleratedSearchMaterials2016, nikolaevAutonomyMaterialsResearch2016,
+taborAcceleratingDiscoveryMaterials2018, szymanskiAutonomousLaboratoryAccelerated2023, abolhasaniRiseSelfdrivingLabs2023},
+molecular biology \cite{proteinEngineering2023, yangActiveLearningassistedDirected2025}, and
+many other subdisciplines \cite{langleyIntegratedSystemsComputational2024, gowerUseAIRoboticSystems2024, cooperAcceleratingDiscoveryNatural2025},
+scientists and engineers have implemented scientifically fruitful
+autonomous experimentation systems. Most relevantly, in biology, these systems have been 
 used to optimize cell culture media composition \cite{zournasMachineLearningledSemiautomated2025}, 
 optimize cell culture protocols 
 \cite{kandaRoboticSearchOptimal2022}, evaluate the cognitive capabilities of model organisms 
@@ -116,10 +116,8 @@ scales of biological organization.
     \label{fig:overview_fig}
 \end{figure}
 
-Physical interventions can, in principle, 
-deflect biological system dynamics toward new, stable phenotypes more easily than top-down 
-design at the genetic or 
-molecular level. But closing this gap with other branches of science already automated requires 
+Physical interventions can, in principle, also deflect biological system dynamics toward new,
+stable phenotypes more easily than top-down design at the genetic or molecular level. But closing this gap with other branches of science already automated requires 
 systematic, high-throughput and efficient exploration of the response landscape of diverse biomaterials, 
 accelerating fundamental understanding of biological development while simultaneously providing a 
 programmable interface for synthetic biology and bioengineering---the directed construction of engineered 
@@ -129,9 +127,8 @@ To address this, we sought to close the automatic experimentation loop for physi
 modulation of biological systems by building a system that can both deliver diverse 
 physical interventions and autonomously decide which interventions to try next. Here 
 we present a Multimodal Organismal Modulation Robot (MOMbot), a new integrated hardware 
-system controlled by an online artificial intelligence platform which implements an active 
-learning algorithm to autonomously choose optimal experiments given human-specified 
-research or bioengineering objectives. MOMbot is a scalable laboratory robot which can 
+system controlled by an online artificial intelligence platform to autonomously choose
+optimal experiments given human-specified research or bioengineering objectives. MOMbot is a scalable laboratory robot which can 
 programmatically deliver four types of physical stimulus (thermal, electrical, mechanical, 
 and chemical) simultaneously to biological material within five independent experimental 
 stations, each with two dishes, where each dish is equipped with a high-resolution imaging 
@@ -154,48 +151,45 @@ as the cell types, emergent self-organization,
 and tissue level function is highly conserved between the two systems. Beyond these biomedical 
 contexts, materials science and biorobotics approaches leverage
 the native properties of living cells toward novel bioengineering goals, like 
-the guidance of self-organizing dynamics
+the harnessing of self-organizing dynamics
 \cite{blackistonCellularPlatformDevelopment2021a, kriegmanKinematicSelfreplicationReconfigurable2021a}, 
 functional synthetic-biotic integration 
 \cite{liMaterialengineeredBioartificialMicroorganisms2023, ramanBiofabricationLivingActuators2024, ricottiBiohybridActuatorsRobotics2017}, 
 and the construction of novel morphologies 
 \cite{yapNecroboticsBioticMaterials2022, kriegman2020xenobots, bhattaramAggreBotsConfiguringCiliaBots2025}. 
 
-A further challenge in biological research remains the hyperspace of experimental variables that can 
+A challenge in biological research remains the hyperspace of experimental variables that can 
 be investigated in tandem. Beyond transcriptional networks which can be interrogated with genetic and 
 pharmacological approaches, many cells and tissues also respond to mechanical cues, vibroacoustic stimuli, 
 temperature, exogenous or endogenous electric fields, pH, reactive oxygen species, and other physiological 
 signals, to name only a subset. Tuning these stimuli in real-time, alone or in combination, incurs significant 
 labor cost, and existing automated platforms implement only a subset of these stimuli—often in experimental 
-environments not suitable for both cells and organism-scale experiments, as in the case of microfluidics 
-systems 
+environments not suitable for both cells and organism-scale experiments, as in the case of microfluidic systems
 \cite{chen3DprintedMicrofluidicDevices2016, repec:nat:natcom:v:14:y:2023:i:1:d:10.1038_s41467-022-35619-1}.  
 Moreover, 
-the majority of laboratory automation still requires manual stimulus scheduling 
-by a human operator 
-\cite{baiPlatformKnowledgeGraph2022, antoniosCurrentStateLaboratory2021}, 
+the majority of automation requires manual stimulus scheduling by a human operator
+\cite{baiPlatformKnowledgeGraph2022, antoniosCurrentStateLaboratory2021},
 limiting throughput even when hardware is available. Closed-loop machine 
 learning approaches can address both challenges: not only automating stimulus 
-delivery, but also meaningfully participating in the experimental design 
-process itself through Bayesian optimization and active learning 
-\cite{darvishORGANARoboticAssistant2025, seungQueryCommittee1992, 
-jonesEfficientGlobalOptimization, settlesActiveLearningLiterature, 
-shahriariTakingHumanOut2016}. Rather than simply fitting models to existing 
-data, active learning algorithms strategically select the most informative 
-experiments to perform, achieving strong model performance with relatively 
-small datasets---an important advantage in laboratory settings where data 
-collection is costly and experiments are time-intensive 
-\cite{freedmanEconomicsReproducibilityPreclinical2015}. The active learner we 
-deploy here has a minimal proof-of-principle design, which seeks to execute 
-experiments whose outcomes are highly uncertain, and thus efficiently 
-elucidates a dose-response curve.
+delivery, but also meaningfully participating in experimental design through Bayesian
+optimization and active learning techniques
+\cite{darvishORGANARoboticAssistant2025, seungQueryCommittee1992,
+jonesEfficientGlobalOptimization, settlesActiveLearningLiterature,
+shahriariTakingHumanOut2016}. Rather than simply fitting models to existing data, active
+learning algorithms strategically select the most informative experiments to perform. By
+prioritizing information-dense samples, these methods can achieve strong model performance
+with relatively small datasets---an important advantage in laboratory settings where data
+collection is costly and experiments are time-intensive
+\cite{freedmanEconomicsReproducibilityPreclinical2015}. The active learner we deploy here
+has a minimal proof-of-principle design, which seeks to execute experiments whose outcomes
+are highly uncertain, and thus sample efficiently elucidates a duration-response curve.
 
 In the proceeding, we instantiate this framework in hardware and software. We first present the physical 
 architecture of MOMbot, detailing its multimodal stimulus integration, imaging infrastructure, and data 
 management pipeline. We then report four experiments that collectively validate each intervention modality---vibrational 
 assembly of functional organoids from dissociated cells, automated chemical perturbation of 
 motile organoids, thermal modulation of embryonic developmental rate, and a proof-of-principle closed-loop 
-active learning campaign targeting an electrical to cellular dose–response relationship. Together, these 
+active learning campaign targeting an electrical to cellular duration–response relationship. Together, these 
 demonstrations establish both the physical versatility of the platform and the feasibility of autonomous, 
 information-seeking experimentation in biological discovery.
 
