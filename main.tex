@@ -101,7 +101,7 @@ among specific fields of
 experimentation, there remains a lack of turnkey systems which would enable discovery across several 
 scales of biological organization.
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/fig1_overview.png}
     \caption{Architecture of the Multimodal Organismal Modulation robot ("MOMbot"). 
@@ -159,6 +159,27 @@ functional synthetic-biotic integration
 and the construction of novel morphologies 
 \cite{yapNecroboticsBioticMaterials2022, kriegman2020xenobots, bhattaramAggreBotsConfiguringCiliaBots2025}. 
 
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig2_hardware.png}
+    \caption{Experiment station and stimulus overview. a) Two high-resolution cameras sit 
+    above the centers of each experiment dish, enabling imaging of single cells, organoids,
+    and mm to cm sized organisms (see Methods Section~\ref{sec:imaging}). 
+    b) MOMbot is equipped with a gantry
+    carrying a liquid handling system, a pipette tip dispenser, chemical reservoirs, and a pipette
+    tip discard bin, for semi-autonomous chemical delivery (see Methods Section~\ref{sec:chemical_delivery}).
+    c) Each station is capable of mechanical vibrations in a range from 7-200Hz at user specified
+    amplitudes (see Methods Section~\ref{sec:vibration}) (rightmost dark panel shows spatial
+    patterning of cells due to vibration in MOMbot, similar to Chladni patterns).
+    d) Dishes in each station support electrode-lined inserts to independently modulate
+    electrical fields of user defined cardinal directions and intensities (see Methods Section~\ref{sec:electrical}).
+    e) Each station's temperature can be independently modulated from 4C to 30C, enabling
+    speeding and slowing of biological development (see Methods Section~\ref{sec:temperature}). 
+    f) All of these capabilities are integrated into a single hardware device, each with two 
+    experimental dishes (MOMbot houses 5 of these stations).}
+    \label{fig:hardware_fig}
+\end{figure}
+
 A challenge in biological research remains the hyperspace of experimental variables that can 
 be investigated in tandem. Beyond transcriptional networks which can be interrogated with genetic and 
 pharmacological approaches, many cells and tissues also respond to mechanical cues, vibroacoustic stimuli, 
@@ -197,6 +218,37 @@ information-seeking experimentation in biological discovery.
 
 \section{Results}
 
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig3_imaging_and_vibration.png}
+    \caption{Imaging and manipulation of dispersed stem cell populations with vibroacoustic
+    stimulation. a) Raw image from MOMbot dish. b) Cropped raw image of loose deep ectodermal
+    \textit{Xenopus} cells. c) Contrast-adjusted and segmented image, displaying single-cell
+    segmentation ability. d) Cell aggregation over 8 hours. e) Distribution of cell aggregate
+    sizes over time. f) Vibration validation study: starting with initially uniformly scattered
+    loose cells (t=0), do nothing (middle-left, t=8h) as a control and repeatedly vibrate the
+    cells into larger clusters where they can aggregate (right, t=8h). Observe differing
+    distributions of aggregate sizes. g) Time sequence of vibration (left to right):
+    pre-vibration uniformly distributed loose cells; post-vibration densely clustered cells;
+    organoids form after aggregation; organoids become motile after many hours.}
+    \label{fig:vibe_fig}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig4_chemical_and_temperature.png}
+    \caption{Control of tissue function and organism development with chemical and temperature
+    stimulation. a) Individual mucociliary organoids were exposed to 98µM and 980µM
+    H\textsubscript{2}O\textsubscript{2}. The higher concentration resulted in cessation of organoid movement, which is a
+    proxy for motile ciliary beating. All organoids survived the duration of the experiment,
+    changes in velocity were not a result of tissue death. b) Individual fertilized
+    \textit{Xenopus} embryos were raised under several temperatures known to be tolerated across
+    embryogenesis. Individuals at 22\textdegree C developed at three times the rate of 14\textdegree C siblings,
+    matching established baselines in the field. Dotted line indicates the time of
+    H\textsubscript{2}O\textsubscript{2} delivery. NF = Nieuwkoop and Faber stages.}
+    \label{fig:chem_temp_fig}
+\end{figure}
+
 \subsection{System Workflow}
 The following is a description of MOMbot’s experimental workflow from the perspective of a
 wet-lab scientist (herein the MOMbot ``operator’’). After sample preparation (see Methods~\ref{sec:wetware}), a human operator loads biomaterial into 
@@ -211,28 +263,6 @@ biomaterial in real-time, and uses observable behaviors to decide upon intervent
 Experimental data accumulates (Figure~\ref{fig:overview_fig}d) in both human operator and AI designed experiments, 
 and upon completion of each experiment dishes are collected for disposal and replaced allowing 
 the experimental pipeline to repeat as necessary.
-
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{figures/fig2_hardware.png}
-    \caption{Experiment station and stimulus overview. a) Two high-resolution cameras sit 
-    above the centers of each experiment dish, enabling imaging of single cells, organoids,
-    and mm to cm sized organisms (see Methods Section~\ref{sec:imaging}). 
-    b) MOMbot is equipped with a gantry
-    carrying a liquid handling system, a pipette tip dispenser, chemical reservoirs, and a pipette
-    tip discard bin, for semi-autonomous chemical delivery (see Methods Section~\ref{sec:chemical_delivery}).
-    c) Each station is capable of mechanical vibrations in a range from 7-200Hz at user specified
-    amplitudes (see Methods Section~\ref{sec:vibration}) (rightmost dark panel shows spatial
-    patterning of cells due to vibration in MOMbot, similar to Chladni patterns).
-    d) Dishes in each station support electrode-lined inserts to independently modulate
-    electrical fields of user defined cardinal directions and intensities (see Methods Section~\ref{sec:electrical}).
-    e) Each station's temperature can be independently modulated from 4C to 30C, enabling
-    speeding and slowing of biological development (see Methods Section~\ref{sec:temperature}). 
-    f) All of these capabilities are integrated into a single hardware device, each with two 
-    experimental dishes (MOMbot houses 5 of these stations).}
-    \label{fig:hardware_fig}
-\end{figure}
 
 \subsection{Experimental Overview}
 
@@ -286,37 +316,6 @@ vibrational treatment, the aggregates in the treated dish had formed organoids t
 spontaneously motile (Figure~\ref{fig:vibe_fig}g), demonstrating a new automated method for
 manufacturing motile mucociliary organoids from loose cells.
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{figures/fig3_imaging_and_vibration.png}
-    \caption{Imaging and manipulation of dispersed stem cell populations with vibroacoustic
-    stimulation. a) Raw image from MOMbot dish. b) Cropped raw image of loose deep ectodermal
-    \textit{Xenopus} cells. c) Contrast-adjusted and segmented image, displaying single-cell
-    segmentation ability. d) Cell aggregation over 8 hours. e) Distribution of cell aggregate
-    sizes over time. f) Vibration validation study: starting with initially uniformly scattered
-    loose cells (t=0), do nothing (middle-left, t=8h) as a control and repeatedly vibrate the
-    cells into larger clusters where they can aggregate (right, t=8h). Observe differing
-    distributions of aggregate sizes. g) Time sequence of vibration (left to right):
-    pre-vibration uniformly distributed loose cells; post-vibration densely clustered cells;
-    organoids form after aggregation; organoids become motile after many hours.}
-    \label{fig:vibe_fig}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{figures/fig4_chemical_and_temperature.png}
-    \caption{Control of tissue function and organism development with chemical and temperature
-    stimulation. a) Individual mucociliary organoids were exposed to 98µM and 980µM
-    H\textsubscript{2}O\textsubscript{2}. The higher concentration resulted in cessation of organoid movement, which is a
-    proxy for motile ciliary beating. All organoids survived the duration of the experiment,
-    changes in velocity were not a result of tissue death. b) Individual fertilized
-    \textit{Xenopus} embryos were raised under several temperatures known to be tolerated across
-    embryogenesis. Individuals at 22\textdegree C developed at three times the rate of 14\textdegree C siblings,
-    matching established baselines in the field. Dotted line indicates the time of
-    H\textsubscript{2}O\textsubscript{2} delivery. NF = Nieuwkoop and Faber stages.}
-    \label{fig:chem_temp_fig}
-\end{figure}
-
 Chemical delivery was validated at the tissue scale using two concentrations (98µM and
 980µM) of the reactive oxygen species H\textsubscript{2}O\textsubscript{2}, delivered with an automated pipetting arm to
 motile mucociliary organoids ($n=3$ per concentration), with organoid velocity used as a
@@ -345,6 +344,47 @@ accurately control embryonic development across a wide range of physiologically 
 temperatures for model species.
 
 \subsection{Autonomous Experimentation}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth, height=\textheight, keepaspectratio]{figures/fig5_active_learner.png}
+\end{figure}
+
+% \clearpage
+\noindent\captionof{figure}{Overview of autonomous experimentation.
+    A) i) Closed-loop experimentation involves iterative intervention selection, execution, and
+    model updates.
+    ii) An active learning based algorithm can seek out interventions with high expected
+    information gain.
+    B) Overview of experiment information flow.
+    i) New biological material is loaded into a dish by an operator.
+    ii) Images of the biological material are uploaded to a shared Dropbox folder which
+    facilitates communication to and from MOMbot.
+    iii) An image processing pipeline extracts an initial velocity from the raw data, and
+    iv) the search space consisting of electric field durations is sampled.
+    v) Candidate interventions and initial velocities are fed into a simple regression model
+    to predict the outcome (post-intervention velocity) for a given initial condition/candidate
+    intervention pair.
+    vi) A variance model estimates the uncertainty of the predictive model's estimate, and this
+    variance informs the acquisition function which ultimately decides the candidate intervention
+    chosen for execution on MOMbot.
+    C) i) The total dataset accumulated on MOMbot consisted of $n=121$ independent interventions
+    conducted on motile organoids, where $n=29$ electrical durations were randomly generated,
+    $n=55$ were generated by our algorithm, and $n=37$ were generated by humans during system
+    testing.
+    ii) Organoid velocities prior to intervention (left), and after intervention (right);
+    post-intervention immobilization was hand-labeled (right, red) if velocity=0 for the
+    remainder of the observation period after the stimulus ended.
+    iii) The ``ID50'' (Immobilization Duration 50)---the electrical stimulus duration at which
+    50\% of organoids are immobilized---estimate generated from the entire dataset.
+    iv) A bootstrap confidence interval estimate generated from uniform sampling validates the
+    ID50 estimate.
+    v) The $n=55$ active learner's samples were located nearer to the high uncertainty range
+    than random sampling.
+    vi) The average distance to the estimated ID50 of active learner samples (blue) is less
+    than uniformly selected samples (orange) ($p<0.01$, 1-sample t-test).
+    }
+\label{fig:active_learner_fig}
 
 To complement MOMbot’s ability to autonomously execute interventions, it is paired with an
 artificial intelligence component capable of autonomously designing interventions. This AI
@@ -440,47 +480,6 @@ interventions that MOMbot can execute, and is willing to provide biological targ
 MOMbot, the AI component can rapidly converge on interventions that are more valuable than
 randomly or uniformly-generated ones. Whether this will remain true for more complex
 biological targets and interventions will be the focus of future studies.
-
-\begin{figure}[p]
-    \centering
-    \includegraphics[width=\linewidth, height=\textheight, keepaspectratio]{figures/fig5_active_learner.png}
-\end{figure}
-
-% \clearpage
-\noindent\captionof{figure}{Overview of autonomous experimentation.
-    A) i) Closed-loop experimentation involves iterative intervention selection, execution, and
-    model updates.
-    ii) An active learning based algorithm can seek out interventions with high expected
-    information gain.
-    B) Overview of experiment information flow.
-    i) New biological material is loaded into a dish by an operator.
-    ii) Images of the biological material are uploaded to a shared Dropbox folder which
-    facilitates communication to and from MOMbot.
-    iii) An image processing pipeline extracts an initial velocity from the raw data, and
-    iv) the search space consisting of electric field durations is sampled.
-    v) Candidate interventions and initial velocities are fed into a simple regression model
-    to predict the outcome (post-intervention velocity) for a given initial condition/candidate
-    intervention pair.
-    vi) A variance model estimates the uncertainty of the predictive model's estimate, and this
-    variance informs the acquisition function which ultimately decides the candidate intervention
-    chosen for execution on MOMbot.
-    C) i) The total dataset accumulated on MOMbot consisted of $n=121$ independent interventions
-    conducted on motile organoids, where $n=29$ electrical durations were randomly generated,
-    $n=55$ were generated by our algorithm, and $n=37$ were generated by humans during system
-    testing.
-    ii) Organoid velocities prior to intervention (left), and after intervention (right);
-    post-intervention immobilization was hand-labeled (right, red) if velocity=0 for the
-    remainder of the observation period after the stimulus ended.
-    iii) The ``ID50'' (Immobilization Duration 50)---the electrical stimulus duration at which
-    50\% of organoids are immobilized---estimate generated from the entire dataset.
-    iv) A bootstrap confidence interval estimate generated from uniform sampling validates the
-    ID50 estimate.
-    v) The $n=55$ active learner's samples were located nearer to the high uncertainty range
-    than random sampling.
-    vi) The average distance to the estimated ID50 of active learner samples (blue) is less
-    than uniformly selected samples (orange) ($p<0.01$, 1-sample t-test).
-    }
-\label{fig:active_learner_fig}
 
 \section{Discussion}
 
@@ -863,63 +862,63 @@ distilled water to remove any salt residue.
 \setcounter{figure}{0}
 \renewcommand{\thefigure}{S\arabic{figure}}
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/supplementary/supplementary_1.png}
     \caption{System overview CAD schematics. a) Schematic for MOMbot system. 6ft x 6ft laboratory layout. Primary workspace (see c) is encased for safe operation of the semi-automated pipette system (in orange; see Figure~\ref{fig:supp_gantry}). b) Top-down view of one station, with two experimental dishes. c) MOMbot primary workspace, consisting of 5 stations. Above the stations, from left to right: pipette tip discard bin, chemical reservoirs, pipette tip dispenser.}
     \label{fig:supp_overview}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/supplementary/supplementary_2.png}
     \caption{Gantry/pipette subsystem. a) Hamilton pipetting system, capable of moving in the Z axis. b) Linear gantry rails, capable of moving in the X-Y axes. c) Pipette tip discard bin. d) Chemical reservoirs. e) Pipette tip dispenser.}
     \label{fig:supp_gantry}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/supplementary/supplementary_3.png}
     \caption{Station subsystem w/ dimensions. Five of these subsystems operate independently and in parallel in MOMbot's primary workspace.}
     \label{fig:supp_station}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/supplementary/supplementary_4.png}
     \caption{Annotated vibration subsystem.}
     \label{fig:supp_vibration}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/supplementary/supplementary_5.png}
     \caption{Electrical stim subsystem. Left: CAD schematic of one station, with electrode ring inserts inserted. Right: Electrode ring insert.}
     \label{fig:supp_electrical}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/supplementary/supplementary_6.png}
     \caption{Thermal subsystem. Squares under each dish are thermo-electric coolers (TECs). Yellow wire is a thermistor. The station's shared aluminum plate (which experiment dishes sit on) is transparent blue.}
     \label{fig:supp_thermal}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/supplementary/supplementary_7.png}
     \caption{Annotated lid subsystem.}
     \label{fig:supp_lid}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/supplementary/supplementary_8.png}
     \caption{Front Panel. a) Network switchboard integrating signals from all 5 stations. b) Liquid handling controller. c) Core MOMbot PC: Karbon 801 by OnLogic.}
     \label{fig:supp_panel}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/supplementary/supplementary_9.png}
     \caption{MOMbot operator panel. The green ``Start'' button (top-left) puts MOMbot into a default state, with doors locked and gantry system active. The Emergency Stop button (top-right) kills power to the system in case of emergency. The ``Service'' button (middle-left) puts MOMbot into a service mode, wherein MOMbot's doors unlock and the gantry system is disabled, for safe operator access to the stations in the primary workspace. The Door override switch (bottom-left) can allow the operator access to the inner workspace; this switch also kills power to the gantry system for safe access. The reset toggle (bottom-right) is triggered to reboot the system if it is powered off.}
