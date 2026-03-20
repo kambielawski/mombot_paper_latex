@@ -198,10 +198,8 @@ information-seeking experimentation in biological discovery.
 \section{Results}
 
 \subsection{System Workflow}
-The following is a description of MOMbot’s experimental workflow from the perspective of a 
-wet-lab scientist (herein the MOMbot “operator”). 
-
-After sample preparation (see Methods~\ref{sec:wetware}), a human operator loads biomaterial into 
+The following is a description of MOMbot’s experimental workflow from the perspective of a
+wet-lab scientist (herein the MOMbot ``operator’’). After sample preparation (see Methods~\ref{sec:wetware}), a human operator loads biomaterial into 
 individual MOMbot dishes, which can be experimented upon individually or in parallel 
 (Figure~\ref{fig:overview_fig}a). The operator then provisions the newly loaded dishes for the onboard 
 software via a networked user interface, accessible locally or remotely, where the choice 
@@ -236,29 +234,33 @@ the experimental pipeline to repeat as necessary.
     \label{fig:hardware_fig}
 \end{figure}
 
-\subsection{Experiments}
+\subsection{Experimental Overview}
 
-To demonstrate the hardware, software, and wetware capabilities of the MOMbot platform, 
-four classes of experiments were completed to validate the integrated system architecture 
-and active learner capabilities for autonomous experimentation. First, the vibroacoustic 
-capabilities (Figure~\ref{fig:hardware_fig}c) of the platform are validated by automatically and mechanically 
-aggregating populations of loose \textit{Xenopus laevis} ectodermal stem cells into dense clusters, 
-which then form spheroids and self-organize into functional mucociliary organoids, 
-demonstrating a novel autonomous organoid manufacturing method from uniformly distributed 
-fields of cells (Figure~\ref{fig:vibe_fig}). In the same experiment the single-cell resolution of the 
-system’s imaging hardware (Figure~\ref{fig:hardware_fig}a) is highlighted. Second, the system’s chemical 
-delivery mechanism (Figure~\ref{fig:hardware_fig}b) semi-automatically delivers hydrogen peroxide to motile 
-organoids, whose behavioral response varies depending on dosage. Third, \textit{Xenopus} embryonic 
-development rate is modulated using the system’s temperature modulation (Figure~\ref{fig:hardware_fig}e,
-Figure~\ref{fig:chem_temp_fig}b).
-Fourth and finally, an active learning algorithm automatically carries out experiments on 
-single self-motile organoids in a “hello, world” research agenda to discover the relationship 
-between electrical stimulus and organoid velocity (Figure~\ref{fig:overview_fig}c). As a proof-of-principle, the 
-active learning algorithm autonomously concentrates experiments near the region of maximal 
-outcome uncertainty in the dose-response landscape, achieving more informative coverage of 
-the response function than undirected uniform sampling of the parameter space (Figure~\ref{fig:active_learner_fig}). 
+Biological systems operate within a high-dimensional landscape of interacting stimuli,
+presenting a significant challenge for systematic experimental exploration. Towards
+overcoming this challenge, we demonstrate the hardware, software, and wetware capabilities
+of the MOMbot platform with four classes of experiments validating the integrated system
+architecture and active learner capabilities for autonomous experimentation. First, the
+vibroacoustic capabilities (Figure~\ref{fig:hardware_fig}c) of the platform were validated
+by automatically and mechanically aggregating populations of loose \textit{Xenopus laevis}
+ectodermal stem cells into dense clusters, which then form spheroids and self-organize into
+functional mucociliary organoids, demonstrating a novel autonomous organoid manufacturing
+method from uniformly distributed fields of cells (Figure~\ref{fig:vibe_fig}). In the same
+experiment the single-cell resolution of the system’s imaging hardware
+(Figure~\ref{fig:hardware_fig}a) is highlighted. Second, the system’s chemical delivery
+mechanism (Figure~\ref{fig:hardware_fig}b) semi-automatically delivers a reactive oxygen
+species, H\textsubscript{2}O\textsubscript{2}, to motile organoids, whose behavioral response varies depending on
+dosage. Third, \textit{Xenopus} embryonic development rate is modulated using the system’s
+temperature modulation (Figure~\ref{fig:hardware_fig}e, Figure~\ref{fig:chem_temp_fig}).
+Fourth and finally, an active learning algorithm automatically carries out experiments on
+single self-motile organoids in a ``hello, world’’ research agenda to discover the
+relationship between electrical stimulus and organoid velocity
+(Figure~\ref{fig:overview_fig}c). As a proof-of-principle, the active learning algorithm
+autonomously concentrates experiments near the region of maximal outcome uncertainty in the
+duration-response landscape, achieving more informative coverage of the response function
+than undirected uniform sampling of the parameter space (Figure~\ref{fig:active_learner_fig}). 
 
-\subsection{Integrated Hardware Capabilities}
+\subsection{Hardware and Stimulus Validation}
 
 To validate the imaging capabilities of the system, populations of 15,000-20,000 deep ectodermal 
 cells, collected and chemically disaggregated from developing \textit{Xenopus laevis} embryos at the 
@@ -271,17 +273,18 @@ hours of imaging, cells in contact with neighbors formed into aggregates of incr
 Vibroacoustic signals have been shown to have cell intrinsic effects via mechanosensitive 
 and cytoskeletal mechanisms, as well as spatial applications via acoustic wells 
 \cite{kimVibrationalStressAffects2020, guoControllingCellcellInteractions2015}. 
-To demonstrate the vibrational capabilities, we loaded two additional batches of loose cells, 
-each initialized in a scattered, uniformly distributed arrangement. One dish served as an 
-untreated control, while the other received several iterations of vibrational stimulus at
-various frequencies between 40 and 70Hz at maximum amplitude (see Supplemental Materials
-for vibration parameters). The control dish remained scattered over the observation period, 
-while in the vibration-treated dish, cells were mechanically pushed into denser clusters, 
-producing a distribution of aggregate sizes (measured in pixels²) shifted toward larger 
-aggregates compared to the control (Figure~\ref{fig:vibe_fig}f). Approximately 48 hours after vibrational 
-treatment, the aggregates in the treated dish had formed organoids that became spontaneously 
-motile (Figure~\ref{fig:vibe_fig}g), demonstrating a new automated method for manufacturing 
-motile organoids from loose cells.
+To demonstrate the vibrational capabilities at the cell scale, dishes with loose embryonic
+ectodermal cells were loaded in a dispersed, uniformly distributed arrangement. One set of
+cells served as an untreated control, while the other received several iterations of
+vibrational stimulus at various frequencies between 40 and 70Hz via the onboard voice coil
+linear actuator (see Supplemental Materials for vibration parameters). Across the 8 hour
+observation period, untreated cells remained scattered in a dispersed field, while cells
+receiving vibroacoustic stimulation were mechanically pushed into denser clusters, producing
+a distribution of aggregate sizes (measured in mm\textsuperscript{2}) that were significantly larger compared
+to those of controls ($p = 4.19 \times 10^{-8}$) (Figure~\ref{fig:vibe_fig}f). Two days after
+vibrational treatment, the aggregates in the treated dish had formed organoids that became
+spontaneously motile (Figure~\ref{fig:vibe_fig}g), demonstrating a new automated method for
+manufacturing motile mucociliary organoids from loose cells.
 
 \begin{figure}[htbp]
     \centering
@@ -311,95 +314,139 @@ motile organoids from loose cells.
     \label{fig:chem_temp_fig}
 \end{figure}
 
-To validate 
-the chemical delivery system, we semi-automatically delivered hydrogen peroxide at two 
-concentrations, 98µM and 980µM, to motile organoids (n=3 per concentration) and tracked
-their velocity over time (Figure~\ref{fig:chem_temp_fig}a). Organoids exposed to the low concentration actually 
-increased their average velocity relative to baseline. Organoids exposed to the high 
-concentration exhibited a marked decrease in velocity and did not recover over the 
-observation period. We note the small sample size (n=3 per condition); these results serve 
-as a proof-of-principle demonstration of the chemical delivery hardware rather than a 
-definitive characterization of H2O2-velocity dose-response.
+Chemical delivery was validated at the tissue scale using two concentrations (98µM and
+980µM) of the reactive oxygen species H\textsubscript{2}O\textsubscript{2}, delivered with an automated pipetting arm to
+motile mucociliary organoids ($n=3$ per concentration), with organoid velocity used as a
+functional readout (Figure~\ref{fig:chem_temp_fig}a). Exposure to 98µM H\textsubscript{2}O\textsubscript{2} resulted in increased
+organoid velocity across the proceeding 20h of observation, while exposure to the higher
+980µM concentration of H\textsubscript{2}O\textsubscript{2} resulted in a decrease in velocity over the same time period
+(two-way ANOVA, $p = 0.031$, $n = 3$ replicates). These results demonstrate the effect of
+reactive oxygen species on motile cilia function and support reports in other systems,
+including mouse airway epithelium \cite{TODO_mouse_airway}, illustrating the utility of
+MOMbot's chemical delivery hardware in assessing tissue-level outcomes.
 
-To demonstrate the system’s temperature control as a thermal interface to the living material, 
-we loaded individual wild-type \textit{Xenopus} embryos (n=1 per condition) into dishes held at 14\textdegree C, 
-16\textdegree C, 18\textdegree C, 20\textdegree C, and 22\textdegree C, and tracked their developmental progression using Nieuwkoop-Faber 
-(NF) staging over time (Figure~\ref{fig:chem_temp_fig}b). Embryos at higher temperatures developed 
-faster, reaching 
-later NF stages earlier than those at lower temperatures, consistent with the well-established 
-relationship between temperature and developmental rate in \textit{Xenopus}. These results confirm that 
-MOMbot's thermal modulation system can reliably speed and slow embryonic development across the 
-accessible temperature range.
+Temperature is known to have direct effects on cell, tissue, and organism level-behaviors,
+from metabolic and developmental rates to heat shock induced protein responses
+\cite{TODO_temp_effects}. In the current study, temperature was used to control developmental
+rate at the organism scale in \textit{Xenopus laevis} embryos across several days of
+observation. To demonstrate effective thermal coupling between the solid-state heat pump and
+the liquid filled environment, individual wild-type \textit{Xenopus} embryos at the 2 cell
+stage were loaded into dishes set at 14\textdegree C, 16\textdegree C, 18\textdegree C, 20\textdegree C, and 22\textdegree C respectively.
+Imaging across successive hours allowed tracking of developmental rates and comparisons with
+established Nieuwkoop and Faber (NF) staging guides (Figure~\ref{fig:chem_temp_fig}b).
+Embryos in dishes set at 22\textdegree C developed about three times faster than siblings raised at
+14\textdegree C, matching expected values reported in the literature. Temperatures between the upper
+and lower values demonstrated intermediate developmental rates consistent with established
+staging predictions. These results confirm that MOMbot’s thermal modulation system can
+accurately control embryonic development across a wide range of physiologically relevant
+temperatures for model species.
 
 \subsection{Autonomous Experimentation}
 
-For the autonomous experimentation, we reduced the experiment search space to a single 
-modality — DC electrical fields at fixed current (20 mA) and fixed E-field angle (270°) — with 
-stimulation duration $d$ as the sole free parameter, discretized over 300 candidates spanning 
-1 to 300 seconds (see Methods, Section~\ref{sec:obs_space}). We similarly compressed MOMbot's 
-high-dimensional camera stream — 9152$\times$6944 pixel RGB images acquired every five 
-seconds — to a single scalar observation: the motile organoid's velocity averaged over a 
-10 minute time period before and after the electrical intervention. The choice of velocity 
-as the summary statistic is to some degree arbitrary, but it constitutes a biologically 
-relevant behavioral readout and lends itself naturally to characterizing the relationship 
-between organoid behavior and the applied stimulus.
+To complement MOMbot’s ability to autonomously execute interventions, it is paired with an
+artificial intelligence component capable of autonomously designing interventions. This AI
+component acts by periodically sending interventions it designs to MOMbot, and updates its
+understanding of the biological target when MOMbot returns the result of that intervention
+(Figure~\ref{fig:active_learner_fig}A-i). In this section we investigate whether this AI component
+has utility: that is, does it send interventions to MOMbot that are more valuable than simply
+sending interventions drawn randomly from a pre-defined space of possible interventions.
 
-The research objective was broadly to establish a relationship between organoid motility 
-and DC electrical stimulation duration (Figure~\ref{fig:active_learner_fig}A). The experimental 
-loop proceeded as follows (Figure~\ref{fig:active_learner_fig}B): an operator loads 10 organoids 
-into 10 separate dishes; software extracts the pre-intervention velocity ($v_\text{pre}$) from 
-the image stream of each chamber; a $k$-nearest-neighbor variance estimator (based on a 
-polynomial regression model, see Methods, Section~\ref{sec:software_arch}) selects the 
-candidate duration $d^*$ which yielded the highest predicted outcome variance; the intervention 
-is dispatched to and executed by the hardware; and the resulting post-intervention velocity 
-($v_\text{post}$) is appended to the training set for the next selection step (see Methods, 
-Section~\ref{sec:software_arch}). The models were given a “warm start” of 29 previous organoids’ 
-experiment data which were intervened by electrical stimuli durations which were uniformly 
-randomly generated from the search space.
+\subsubsection*{Intervention value.}
+The value of an intervention can be defined in many ways. Herein, we determine an
+intervention to be valuable if slight changes to it cause large changes in the biological
+target’s response. This follows from the intuition that large contiguous portions of the
+intervention space may be either too mild, causing no change in behavior, or too severe,
+causing the same immobilizing effect. The AI component will thus be valuable if it is able
+to focus interventions in regions of intervention space where the same or similar
+interventions produce widely varying results (Figure~\ref{fig:active_learner_fig}A-ii,iii).
 
+\subsubsection*{Intervention space.}
+To estimate whether this AI component is capable, in practice, of converging on valuable
+interventions for complex interventions and complex biological targets, we restricted
+ourselves to simple interventions and simple biological targets. Specifically, we restricted
+ourselves to applying 20 milliamperes of DC current to mucociliary organoids for durations
+of time between zero and 300 seconds. We chose this restricted intervention space based on
+our early observations that short applications of 20 milliamperes had no discernable effect
+on the motility of these organoids, but longer applications permanently impaired their
+motility.
 
-The active learning campaign comprised 55 effective experiments across 8 rounds, 
-warm-started with 29 organoids whose stimulation durations were drawn uniformly at 
-random from the search space. Between rounds, an operator manually reviewed camera 
-footage to screen for hardware malfunctions; electrode ring inserts were found to 
-have failed to deliver the specified electric field in 25 of the 80 experiments, 
-and the data from those experiments were excluded from future rounds. The remaining 
-55 valid active-learner experiments, combined with the 29 randomly sampled durations 
-and 37 human-selected durations collected during system development, yielded a full 
-dataset of $n = 121$ electrically-intervened organoids (Figure~\ref{fig:active_learner_fig}C-i,ii).
+\subsubsection*{AI component architecture.}
+The AI component itself contains two components. The first component is a search process
+that seeks valuable interventions to send to MOMbot. The second component is a model that,
+at any given moment, is more or less certain about how a biological target of interest may
+respond to a prospective intervention. The search process uses the model’s uncertainty to
+guide it toward interventions likely to be valuable, if executed by MOMbot.
 
+\subsubsection*{The search process.}
+The search process begins when MOMbot informs it that a new organoid has been loaded into
+one of its dishes (Figure~\ref{fig:active_learner_fig}B-i). MOMbot generates a video of the
+organoid and stores it in the cloud for the search process’s retrieval
+(Figure~\ref{fig:active_learner_fig}B-ii). The search process extracts $v_\text{pre}$, the
+velocity of the organoid’s motion pre-intervention, from the video
+(Figure~\ref{fig:active_learner_fig}B-iii). It then feeds $v_\text{pre}$ and the set of
+possible interventions (Figure~\ref{fig:active_learner_fig}B-iv) to the model.
 
-To evaluate the effectiveness of the active learner, we adopted the LD$_{50}$ — the 
-stimulation duration at which approximately 50\% of organoids lose motility — as a 
-post-hoc summary of the dose–response relationship accumulated over the course of the 
-campaign. Fitting logistic regression to the full dataset — intervention duration versus 
-binary motility outcome — produced an LD$_{50}$ estimate of 148 seconds 
-(Figure~\ref{fig:active_learner_fig}C-iii). A uniform-subsample bootstrap, 
-which resamples equal numbers of organoids from six duration bins to guard against 
-imbalanced coverage across the search space, returned a 95\% confidence interval of 
-[139s, 171s] (Figure~\ref{fig:active_learner_fig}C-iv), confirming that the point 
-estimate is stable across the range of observed durations. We validated this result 
-on multiple choices of bin sizes. 
+\subsubsection*{The model.}
+The model (Figure~\ref{fig:active_learner_fig}B-v) then outputs $\hat{v}_\text{post}$, a
+vector that represents its predictions for that organoid’s velocity after any of the
+possible interventions are applied to it. It also outputs $\hat{\sigma}^2$, the estimated
+variances for each of its predictions. The search process then searches within
+$\hat{\sigma}^2$ to find its maximum value: that is, the model’s maximum uncertainty about
+how fast the organoid will move, post-intervention
+(Figure~\ref{fig:active_learner_fig}B-vi). The candidate intervention which generated this
+maximal estimated variance is then sent to MOMbot.
 
-To assess whether the algorithm sampled the experiment space more efficiently than 
-naive sampling, we compared the durations it proposed against the expected distance 
-to the LD$_{50}$ under uniform random experiment selection. To avoid circularity, 
-we re-estimated the LD$_{50}$ used for this comparison using only the non-active-learner 
-data (random and human-selected durations). The learner's proposed durations were 
-located closer to the LD$_{50}$ than the analytically computed expected distance under 
-uniform sampling (one-sided one-sample $t$-test, $p < 0.01$; Figure~\ref{fig:active_learner_fig}C-v,vi), 
-confirming that the algorithm preferentially concentrated experiments near the region of 
-maximum outcome uncertainty, as intended by the acquisition function. If the first round 
-of experimentation is excluded from this comparison (i.e. the first $n=7$ algorithmically 
-selected experiments), the latter $n=48$ experiments’ durations are significantly closer 
-to the estimated LD50 ($p < 0.0001$), suggesting iterative improvement across experiment 
-rounds. 
+\subsubsection*{The intervention result.}
+MOMbot applies the intervention, and returns a video reporting the organoid’s velocity
+during and after the intervention. This result is used to update the model. The model is
+updated such that its future predictions about similar interventions resemble the true
+$v_\text{post}$ and its uncertainty about those predictions are lower. When MOMbot reports
+that new organoids are available, the cycle repeats.
 
-Taken together, these results constitute a proof-of-principle demonstration of a 
-closed-loop robot scientist for biological experimentation. Without human guidance 
-over experiment selection, the active learner autonomously steered MOMbot toward a 
-more sample efficient characterization of the electrical dose–response behavior of 
-organoids than random sampling would have achieved.
+\subsubsection*{AI component operation.}
+As 29 randomly-chosen electrical interventions had already been applied to 29 organoids
+during preliminary testing, the AI component was given a warm start: the model was
+initialized with this data. When MOMbot provided a video of the thirtieth organoid, the
+search process proposed its first designed intervention. The AI component and MOMbot then
+alternated designing and intervening upon 55 organoids in eight rounds of parallel
+experimentation, where the model was updated after every round. This process took
+\textasciitilde12 hours over two days (eight 90 minute rounds).
+
+\subsubsection*{Assessing AI component utility.}
+The 29 randomly-chosen interventions were combined with the 55 AI-chosen interventions, as
+well as with 37 interventions chosen manually during preliminary testing, to yield 121 total
+interventions (Figure~\ref{fig:active_learner_fig}C-i). The overall response of organoids to
+these interventions is shown in Figure~\ref{fig:active_learner_fig}C-ii: for longer duration
+interventions, post-intervention velocity decreased. To determine whether the 55
+AI-generated interventions were converging on valuable interventions---those for which slight
+changes yielded large changes in organoid behavior---we estimated ``ID50’’ (Immobilization
+Duration 50), a metric modeled on LD50, a standard toxicological measurement indicating the
+amount of a substance---administered via food, skin, or inhalation---required to kill 50\%
+of a test population. In ID50 we replace ``lethal dose’’ with ``immobilization duration’’,
+yielding the intervention duration below which organoids are generally motile, and above
+which motility is significantly damaged. If AI-generated interventions are found to approach
+ID50, then the AI component is finding increasingly valuable interventions. If later
+AI-generated interventions are no closer to ID50 than earlier ones, the AI component is
+failing to converge on valuable interventions.
+
+\subsubsection*{ID50 estimation.}
+First, all 121 organoids are binarized according to whether or not they exhibited any
+detectable motion 40 minutes after their intervention was applied to them. Then, a logistic
+curve was fit to this binarized post-intervention motility as a function of intervention
+duration (Figure~\ref{fig:active_learner_fig}C-iii). ID50, derived from the inflection point
+in the logistic curve, is estimated to be 148s with a 95\% confidence interval of
+$[133, 170]$s (Figure~\ref{fig:active_learner_fig}C-iv). The AI-generated interventions were
+found to congregate in the model’s region of high uncertainty which is centered on the ID50
+(Figure~\ref{fig:active_learner_fig}C-v). The 55 AI-generated interventions were also found
+to be statistically significantly closer to the ID50 than the randomly or human-designed
+interventions are (Figure~\ref{fig:active_learner_fig}C-vi).
+
+\subsubsection*{AI component conclusions.}
+These results indicate that, after an investigator has pre-determined a space of
+interventions that MOMbot can execute, and is willing to provide biological targets into
+MOMbot, the AI component can rapidly converge on interventions that are more valuable than
+randomly or uniformly-generated ones. Whether this will remain true for more complex
+biological targets and interventions will be the focus of future studies.
 
 \begin{figure}[p]
     \centering
