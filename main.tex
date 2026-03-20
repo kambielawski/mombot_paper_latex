@@ -325,12 +325,12 @@ organoid velocity across the proceeding 20h of observation, while exposure to th
 980µM concentration of H\textsubscript{2}O\textsubscript{2} resulted in a decrease in velocity over the same time period
 (two-way ANOVA, $p = 0.031$, $n = 3$ replicates). These results demonstrate the effect of
 reactive oxygen species on motile cilia function and support reports in other systems,
-including mouse airway epithelium \cite{TODO_mouse_airway}, illustrating the utility of
+including mouse airway epithelium \cite{francisEffectsAcuteHydrogen2023}, illustrating the utility of
 MOMbot's chemical delivery hardware in assessing tissue-level outcomes.
 
 Temperature is known to have direct effects on cell, tissue, and organism level-behaviors,
 from metabolic and developmental rates to heat shock induced protein responses
-\cite{TODO_temp_effects}. In the current study, temperature was used to control developmental
+\cite{knappEffectsTemperatureCellular2022}. In the current study, temperature was used to control developmental
 rate at the organism scale in \textit{Xenopus laevis} embryos across several days of
 observation. To demonstrate effective thermal coupling between the solid-state heat pump and
 the liquid filled environment, individual wild-type \textit{Xenopus} embryos at the 2 cell
@@ -354,8 +354,7 @@ understanding of the biological target when MOMbot returns the result of that in
 has utility: that is, does it send interventions to MOMbot that are more valuable than simply
 sending interventions drawn randomly from a pre-defined space of possible interventions.
 
-\subsubsection*{Intervention value.}
-The value of an intervention can be defined in many ways. Herein, we determine an
+\textbf{Intervention value.} The value of an intervention can be defined in many ways. Herein, we determine an
 intervention to be valuable if slight changes to it cause large changes in the biological
 target’s response. This follows from the intuition that large contiguous portions of the
 intervention space may be either too mild, causing no change in behavior, or too severe,
@@ -363,8 +362,7 @@ causing the same immobilizing effect. The AI component will thus be valuable if 
 to focus interventions in regions of intervention space where the same or similar
 interventions produce widely varying results (Figure~\ref{fig:active_learner_fig}A-ii,iii).
 
-\subsubsection*{Intervention space.}
-To estimate whether this AI component is capable, in practice, of converging on valuable
+\textbf{Intervention space.} To estimate whether this AI component is capable, in practice, of converging on valuable
 interventions for complex interventions and complex biological targets, we restricted
 ourselves to simple interventions and simple biological targets. Specifically, we restricted
 ourselves to applying 20 milliamperes of DC current to mucociliary organoids for durations
@@ -373,15 +371,13 @@ our early observations that short applications of 20 milliamperes had no discern
 on the motility of these organoids, but longer applications permanently impaired their
 motility.
 
-\subsubsection*{AI component architecture.}
-The AI component itself contains two components. The first component is a search process
+\textbf{AI component architecture.} The AI component itself contains two components. The first component is a search process
 that seeks valuable interventions to send to MOMbot. The second component is a model that,
 at any given moment, is more or less certain about how a biological target of interest may
 respond to a prospective intervention. The search process uses the model’s uncertainty to
 guide it toward interventions likely to be valuable, if executed by MOMbot.
 
-\subsubsection*{The search process.}
-The search process begins when MOMbot informs it that a new organoid has been loaded into
+\textbf{The search process.} The search process begins when MOMbot informs it that a new organoid has been loaded into
 one of its dishes (Figure~\ref{fig:active_learner_fig}B-i). MOMbot generates a video of the
 organoid and stores it in the cloud for the search process’s retrieval
 (Figure~\ref{fig:active_learner_fig}B-ii). The search process extracts $v_\text{pre}$, the
@@ -389,8 +385,7 @@ velocity of the organoid’s motion pre-intervention, from the video
 (Figure~\ref{fig:active_learner_fig}B-iii). It then feeds $v_\text{pre}$ and the set of
 possible interventions (Figure~\ref{fig:active_learner_fig}B-iv) to the model.
 
-\subsubsection*{The model.}
-The model (Figure~\ref{fig:active_learner_fig}B-v) then outputs $\hat{v}_\text{post}$, a
+\textbf{The model.} The model (Figure~\ref{fig:active_learner_fig}B-v) then outputs $\hat{v}_\text{post}$, a
 vector that represents its predictions for that organoid’s velocity after any of the
 possible interventions are applied to it. It also outputs $\hat{\sigma}^2$, the estimated
 variances for each of its predictions. The search process then searches within
@@ -399,15 +394,13 @@ how fast the organoid will move, post-intervention
 (Figure~\ref{fig:active_learner_fig}B-vi). The candidate intervention which generated this
 maximal estimated variance is then sent to MOMbot.
 
-\subsubsection*{The intervention result.}
-MOMbot applies the intervention, and returns a video reporting the organoid’s velocity
+\textbf{The intervention result.} MOMbot applies the intervention, and returns a video reporting the organoid’s velocity
 during and after the intervention. This result is used to update the model. The model is
 updated such that its future predictions about similar interventions resemble the true
 $v_\text{post}$ and its uncertainty about those predictions are lower. When MOMbot reports
 that new organoids are available, the cycle repeats.
 
-\subsubsection*{AI component operation.}
-As 29 randomly-chosen electrical interventions had already been applied to 29 organoids
+\textbf{AI component operation.} As 29 randomly-chosen electrical interventions had already been applied to 29 organoids
 during preliminary testing, the AI component was given a warm start: the model was
 initialized with this data. When MOMbot provided a video of the thirtieth organoid, the
 search process proposed its first designed intervention. The AI component and MOMbot then
@@ -415,8 +408,7 @@ alternated designing and intervening upon 55 organoids in eight rounds of parall
 experimentation, where the model was updated after every round. This process took
 \textasciitilde12 hours over two days (eight 90 minute rounds).
 
-\subsubsection*{Assessing AI component utility.}
-The 29 randomly-chosen interventions were combined with the 55 AI-chosen interventions, as
+\textbf{Assessing AI component utility.} The 29 randomly-chosen interventions were combined with the 55 AI-chosen interventions, as
 well as with 37 interventions chosen manually during preliminary testing, to yield 121 total
 interventions (Figure~\ref{fig:active_learner_fig}C-i). The overall response of organoids to
 these interventions is shown in Figure~\ref{fig:active_learner_fig}C-ii: for longer duration
@@ -432,8 +424,7 @@ ID50, then the AI component is finding increasingly valuable interventions. If l
 AI-generated interventions are no closer to ID50 than earlier ones, the AI component is
 failing to converge on valuable interventions.
 
-\subsubsection*{ID50 estimation.}
-First, all 121 organoids are binarized according to whether or not they exhibited any
+\textbf{ID50 estimation.} First, all 121 organoids are binarized according to whether or not they exhibited any
 detectable motion 40 minutes after their intervention was applied to them. Then, a logistic
 curve was fit to this binarized post-intervention motility as a function of intervention
 duration (Figure~\ref{fig:active_learner_fig}C-iii). ID50, derived from the inflection point
@@ -444,8 +435,7 @@ found to congregate in the model’s region of high uncertainty which is centere
 to be statistically significantly closer to the ID50 than the randomly or human-designed
 interventions are (Figure~\ref{fig:active_learner_fig}C-vi).
 
-\subsubsection*{AI component conclusions.}
-These results indicate that, after an investigator has pre-determined a space of
+\textbf{AI component conclusions.} These results indicate that, after an investigator has pre-determined a space of
 interventions that MOMbot can execute, and is willing to provide biological targets into
 MOMbot, the AI component can rapidly converge on interventions that are more valuable than
 randomly or uniformly-generated ones. Whether this will remain true for more complex
