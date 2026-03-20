@@ -124,6 +124,27 @@ accelerating fundamental understanding of biological development while simultane
 programmable interface for synthetic biology and bioengineering---the directed construction of engineered 
 living systems through real-time physical modulation of cellular self-organization.
 
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig2_hardware.png}
+    \caption{Experiment station and stimulus overview. a) Two high-resolution cameras sit 
+    above the centers of each experiment dish, enabling imaging of single cells, organoids,
+    and mm to cm sized organisms (see Methods Section~\ref{sec:imaging}). 
+    b) MOMbot is equipped with a gantry
+    carrying a liquid handling system, a pipette tip dispenser, chemical reservoirs, and a pipette
+    tip discard bin, for semi-autonomous chemical delivery (see Methods Section~\ref{sec:chemical_delivery}).
+    c) Each station is capable of mechanical vibrations in a range from 7-200Hz at user specified
+    amplitudes (see Methods Section~\ref{sec:vibration}) (rightmost dark panel shows spatial
+    patterning of cells due to vibration in MOMbot, similar to Chladni patterns).
+    d) Dishes in each station support electrode-lined inserts to independently modulate
+    electrical fields of user defined cardinal directions and intensities (see Methods Section~\ref{sec:electrical}).
+    e) Each station's temperature can be independently modulated from 4C to 30C, enabling
+    speeding and slowing of biological development (see Methods Section~\ref{sec:temperature}). 
+    f) All of these capabilities are integrated into a single hardware device, each with two 
+    experimental dishes (MOMbot houses 5 of these stations).}
+    \label{fig:hardware_fig}
+\end{figure}
+
 To address this, we sought to close the automatic experimentation loop for physical 
 modulation of biological systems by building a system that can both deliver diverse 
 physical interventions and autonomously decide which interventions to try next. Here 
@@ -158,27 +179,6 @@ functional synthetic-biotic integration
 \cite{liMaterialengineeredBioartificialMicroorganisms2023, ramanBiofabricationLivingActuators2024, ricottiBiohybridActuatorsRobotics2017}, 
 and the construction of novel morphologies 
 \cite{yapNecroboticsBioticMaterials2022, kriegman2020xenobots, bhattaramAggreBotsConfiguringCiliaBots2025}. 
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\linewidth]{figures/fig2_hardware.png}
-    \caption{Experiment station and stimulus overview. a) Two high-resolution cameras sit 
-    above the centers of each experiment dish, enabling imaging of single cells, organoids,
-    and mm to cm sized organisms (see Methods Section~\ref{sec:imaging}). 
-    b) MOMbot is equipped with a gantry
-    carrying a liquid handling system, a pipette tip dispenser, chemical reservoirs, and a pipette
-    tip discard bin, for semi-autonomous chemical delivery (see Methods Section~\ref{sec:chemical_delivery}).
-    c) Each station is capable of mechanical vibrations in a range from 7-200Hz at user specified
-    amplitudes (see Methods Section~\ref{sec:vibration}) (rightmost dark panel shows spatial
-    patterning of cells due to vibration in MOMbot, similar to Chladni patterns).
-    d) Dishes in each station support electrode-lined inserts to independently modulate
-    electrical fields of user defined cardinal directions and intensities (see Methods Section~\ref{sec:electrical}).
-    e) Each station's temperature can be independently modulated from 4C to 30C, enabling
-    speeding and slowing of biological development (see Methods Section~\ref{sec:temperature}). 
-    f) All of these capabilities are integrated into a single hardware device, each with two 
-    experimental dishes (MOMbot houses 5 of these stations).}
-    \label{fig:hardware_fig}
-\end{figure}
 
 A challenge in biological research remains the hyperspace of experimental variables that can 
 be investigated in tandem. Beyond transcriptional networks which can be interrogated with genetic and 
@@ -350,7 +350,7 @@ temperatures for model species.
     \includegraphics[width=\linewidth, height=\textheight, keepaspectratio]{figures/fig5_active_learner.png}
 \end{figure}
 
-% \clearpage
+\clearpage
 \noindent\captionof{figure}{Overview of autonomous experimentation.
     A) i) Closed-loop experimentation involves iterative intervention selection, execution, and
     model updates.
