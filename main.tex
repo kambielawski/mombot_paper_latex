@@ -498,7 +498,8 @@ Despite the decades of progress in closed-loop laboratory systems, biology has l
 of systematically and autonomously discovering how combined physical stimuli influence the self-organizing 
 dynamics of multiscale living systems. By integrating four distinct intervention modalities, the ability 
 to image biological systems from single cells to vertebrate model organisms, and an active learning 
-algorithm which intelligently selects and executes experiments, MOMbot addresses this gap. Here we 
+algorithm which intelligently selects and executes experiments from an effectively infinite
+combinatorial space, MOMbot addresses this gap. Here we 
 discuss possible extensions of the system, conceptual drivers of the development of systems of its 
 kind, and broader implications of such a system for synthetic developmental biology.
 
@@ -521,28 +522,27 @@ experimental variability, and closed-loop hypothesis testing—offer a turnkey f
 across diverse areas of biological research.
 
 
-MOMbot’s software architecture exposes an explicit layer for hardware control, leaving the 
-“intelligence layer” highly modular and iterable. Our active learner was implemented quickly 
-and consumed few computational resources; more advanced active learning algorithms and machine 
-learning models can be easily swapped in. Predictive models exist on a spectrum of computational 
-power, from simple regression models (as we use here) to ensembles of diverse and high-power 
-autoregressive video models (for example). Additionally, the current age of AI affords new 
-possibilities: LLM-based systems that choose experiments by synthesizing a wide array of data 
-sources (e.g. past experimental data, other relevant datasets, existing literature), can take 
-abstract language-specified research goals as input, or adaptively reconfigure experimental 
-design \cite{smithUsingGPT5drivenAutonomous2026, swansonVirtualLabAI2025}. It’s currently unclear how these systems 
-will perform, or even by what metrics 
-they should be evaluated. In the future, we intend to iterate on various intelligence 
-architectures on MOMbot. 
+MOMbot’s software architecture exposes an explicit layer for hardware control, leaving the
+AI component highly modular and iterable. The active learner was implemented rapidly and
+consumes few computational resources; more advanced algorithms and machine learning models
+can be easily swapped in. Additionally, the current age of AI affords new possibilities:
+LLM-based systems that choose experiments by synthesizing a wide array of data sources
+(e.g.\ past experimental data, other relevant datasets, existing literature), can take
+abstract language-specified research goals as input, or adaptively reconfigure experimental
+design \cite{smithUsingGPT5drivenAutonomous2026, swansonVirtualLabAI2025}. It’s currently
+unclear how these systems will perform, or even by what metrics they should be evaluated.
+In the future, we intend to iterate on various intelligence architectures on MOMbot. 
 
-Furthermore, closing the loop on a laboratory robot precipitates questions about embodied artificial 
-intelligence and the experimental nature of cognition and intelligence itself. Active learning methods 
-tend to align with the framework of predictive processing \cite{ciriaPredictiveProcessingCognitive2021} 
-and active inference \cite{fristonActiveInferenceLearning2016}, wherein 
-cognitive agents seek to minimize surprise by taking actions which resolve uncertainty. Closed–loop and 
-high throughput platforms, in addition to advancing scientific understanding, could serve as uniquely 
-suitable testbeds for advancing novel AI methodologies like continual learning, reinforcement learning, 
-the automatic construction of world models, and other open questions in embodied artificial intelligence. 
+Finally, closing the loop on a laboratory robot precipitates questions about embodied AI and
+the experimental nature of cognition and intelligence itself. Robot scientists tend to align
+with the cognitive science frameworks of predictive processing
+\cite{ciriaPredictiveProcessingCognitive2021} and active inference
+\cite{fristonActiveInferenceLearning2016}, wherein cognitive agents seek to minimize surprise
+by taking actions which resolve uncertainty. Closed--loop and high throughput platforms, in
+addition to advancing scientific understanding, could serve as uniquely suitable testbeds
+for advancing novel AI methodologies like continual learning, reinforcement learning, the
+automatic and adaptive construction of world models, and other open questions in embodied
+artificial intelligence. 
 
 As the cost of laboratory hardware falls and the ability and scale of AI grows, we envision a 
 proliferating class of intelligent laboratory robots which continually formulate, test, and 
