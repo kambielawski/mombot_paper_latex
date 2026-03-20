@@ -1,0 +1,885 @@
+\documentclass{article}
+\usepackage{authblk}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage[style=nature,backend=biber,sorting=none]{biblatex}
+
+\addbibresource{bibliography.bib}
+
+\title{A Closed-Loop Robot Scientist for Autonomous Biological Discovery}
+
+\author[1,5]{Kameron Bielawski}
+\author[1]{Krishna Srinivasan}
+\author[1]{Nate Gaylinn}
+\author[1]{Shawn Beaulieu}
+\author[2,3]{Michael Levin}
+\author[4]{Jeantine Lunshof}
+\author[1,5]{Joshua Bongard}
+\author[2,3,+]{Douglas Blackiston}
+
+\affil[1]{Department of Computer Science, University of Vermont, Burlington VT, USA}
+\affil[2]{Department of Biology, Tufts University, Medford MA, USA}
+\affil[3]{Wyss Institute for Biologically Inspired Engineering, Harvard University, Boston MA, USA}
+\affil[4]{Department of Genetics, Harvard Medical School, Boston MA, USA}
+\affil[5]{Vermont Complex Systems Institute, Burlington VT, USA}
+\affil[+]{Corresponding author: douglas.blackiston@tufts.edu}
+
+\date{}
+\begin{document}
+
+\maketitle
+
+\noindent\textbf{Running Title:} AI directed biological experimentation
+
+\medskip
+\noindent\textbf{Keywords:} Artificial intelligence, forward model, automation, organoid, embryo
+
+\medskip
+\noindent\textbf{Acknowledgements:} This research was supported by the Engineer Research and Development Center -- Cold Regions Research and Engineering Laboratory (ERDCCRREL) under Contract No.\ W913E524C0012. The content of the information does not necessarily reflect the position or policy of the government, and no official endorsement should be inferred. We would also like to thank Martin Schwalm and Thomas Varley for their input on experimental design.
+
+\medskip
+\noindent\textbf{Author Contributions:} Conceptualization: D.B., J.B, K.B., and M.L.; Methodology: D.B., J.B, K.B., S.B., N.G, and K.S.; Experimental investigation: D.B. and K.B.; Data analysis: D.B., K.B., S.B, N.G., and K.S; Data interpretation: D.B., J.B, K.B., S.B., N.G, M.L., J.L., and K.S.; Resources and valuable inputs: N.G. and J.L.; Original draft: D.B. and K.B. All authors reviewed, edited and approved the manuscript.
+
+\medskip
+\noindent\textbf{Code Availability:} \url{https://github.com/kambielawski/mombot_software/}
+
+\bigskip
+\section*{Abstract}
+
+Biological systems respond to a wide range of physical inputs and an overarching goal of biological 
+research is understanding how these signaling events coordinate cellular, tissue, and organism-level 
+outcomes. Yet the vast combinatorial space of physical and chemical interventions that influence 
+these processes remains largely unexplored. Thus, a search process is required that efficiently learns 
+how inputs affect a biological target via a series of informative interventions, and a robot scientist 
+that can conduct them. To this end we here introduce the Multimodal Organismal Modulation Robot (MOMbot), 
+a robot scientist that integrates four physical intervention modalities—chemical delivery, electrical 
+field application, mechanical vibration, and thermal modulation—within a single hardware platform. 
+MOMbot’s multimodal hardware is paired with high-resolution imaging and an online active learning 
+algorithm that autonomously selects, executes, and refines experiments based on accumulated data. We 
+validate the system across biological materials spanning three orders of magnitude in scale, including 
+\textit{Xenopus laevis} embryos, motile mucociliary organoids, and disaggregated ectodermal stem cells, to show 
+the utility of this approach across diverse biological disciplines. Using these biological models, we 
+demonstrate precise thermal control of embryonic developmental rate, automated chemical perturbation 
+with behavioral readouts, programmable electrical field stimulation, and vibrational assembly of functional 
+mucociliary organoids from loose cells. We also describe the active learning algorithm that autonomously 
+concentrates interventions near regions of maximal outcome uncertainty, yielding sample-efficient discovery 
+of an electrical dose–response relationship for motile organoids. These results establish MOMbot as a 
+scalable robot/AI scientist team for biological discovery, enabling autonomous, multimodal physical 
+experimentation and AI-driven exploration of complex biological systems. 
+
+
+\section{Introduction and Background}
+
+
+Disembodied AI—computational models and data analysis algorithms operating on existing datasets—has 
+already transformed biological research \cite{abramsonAccurateStructurePrediction2024}. However, 
+biological discovery ultimately requires 
+physical interaction with living matter, and over the past two decades, embodied AI in the form of 
+intelligent robotic experimentation systems has become a prominent collaborator in laboratories globally. 
+In all basic sciences, closed-loop experimentation has been achieved by coupling automated experimental 
+design and learning algorithms to physical hardware to execute experiments. In chemistry 
+\cite{kingFunctionalGenomicHypothesis2004, saitoh2008, coleyAutonomousDiscoveryChemical2020,
+burgerMobileRoboticChemist2020}, physics \cite{wigleyFastMachinelearningOnline2016, 
+roccaprioreAutomatedExperiment4DSTEM2022}, materials science
+\cite{taborAcceleratingDiscoveryMaterials2018, nikolaevAutonomyMaterialsResearch2016, 
+xueAcceleratedSearchMaterials2016, szymanskiAutonomousLaboratoryAccelerated2023, volkAlphaFlowAutonomousDiscovery2023}, 
+molecular biology \cite{proteinEngineering2023, yangActiveLearningassistedDirected2025}, and 
+many other disciplines \cite{langleyIntegratedSystemsComputational2024, gowerUseAIRoboticSystems2024, cooperAcceleratingDiscoveryNatural2025}, 
+scientists and engineers have implemented scientifically fruitful 
+autonomous experimentation systems. Most relevantly, in synthetic biology, these systems have been 
+used to optimize cell culture media composition \cite{zournasMachineLearningledSemiautomated2025}, 
+optimize cell culture protocols 
+\cite{kandaRoboticSearchOptimal2022}, evaluate the cognitive capabilities of model organisms 
+\cite{blackistonSecondGenerationDeviceAutomated2010, savallDexterousRoboticManipulation2015a},
+perform tissue scratch assays and evaluate collective migration \cite{linProgrammableOpensourceRobot2024}, 
+and design polymer-protein 
+hybrids \cite{tamasiMachineLearningRobotic2022}. While these approaches have been proven successful 
+among specific fields of 
+experimentation, there remains a lack of turnkey systems which would enable discovery across several 
+scales of biological organization.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig1_overview.png}
+    \caption{Architecture of the Multimodal Organismal Modulation robot ("MOMbot"). 
+    a) MOMbot is a laboratory hardware system with five experiment stations, each with two experiment dishes. 
+    A liquid handling system can access the entire experimental space, dispensing microliter volumes of 
+    chemicals to each dish as necessary.  
+    b) Each station integrates four stimulus modalities (chemical, vibration, electric fields, and 
+    temperature), as well as two high-resolution cameras for each experiment dish. 
+    c) The hardware is controllable by intelligent software active learning algorithms, 
+    enabling full autonomy in the selection and execution of experimental stimuli. 
+    d) A data archive accumulates dish-annotated data from all experiments executed on MOMbot.}
+    \label{fig:overview_fig}
+\end{figure}
+
+Physical interventions can, in principle, 
+deflect biological system dynamics toward new, stable phenotypes more easily than top-down 
+design at the genetic or 
+molecular level. But closing this gap with other branches of science already automated requires 
+systematic, high-throughput and efficient exploration of the response landscape of diverse biomaterials, 
+accelerating fundamental understanding of biological development while simultaneously providing a 
+programmable interface for synthetic biology and bioengineering---the directed construction of engineered 
+living systems through real-time physical modulation of cellular self-organization.
+
+To address this, we sought to close the automatic experimentation loop for physical 
+modulation of biological systems by building a system that can both deliver diverse 
+physical interventions and autonomously decide which interventions to try next. Here 
+we present a Multimodal Organismal Modulation Robot (MOMbot), a new integrated hardware 
+system controlled by an online artificial intelligence platform which implements an active 
+learning algorithm to autonomously choose optimal experiments given human-specified 
+research or bioengineering objectives. MOMbot is a scalable laboratory robot which can 
+programmatically deliver four types of physical stimulus (thermal, electrical, mechanical, 
+and chemical) simultaneously to biological material within five independent experimental 
+stations, each with two dishes, where each dish is equipped with a high-resolution imaging 
+system to observe experimental results. Practically, this system can scale up the rate of 
+information-dense experimentation by both increasing throughput with multiplexed experiment 
+stations and by using AI to automatically discover and execute experiments with high expected 
+information content based on past observations. 
+
+The combination of high resolution optics and large culture environment enables experimentation on 
+biomaterials spanning several orders of magnitude. We demonstrate this by conducting experiments on 
+developing \textit{Xenopus} embryos, motile mucociliary organoids, and disaggregated ectodermal stem cells. 
+These varied materials and spatial scales highlight the broad potential of this system across multiple 
+areas of biomedical and basic sciences. Vertebrate embryos continue to be foundational models for 
+uncovering the mechanisms underlying morphogenesis, developmental defects, and stem cell differentiation 
+\cite{dubeyModelingHumanCraniofacial2017, hardwickXenopusModelsCancer2018, exnerXenopusLeadsWay2021}. 
+In parallel, amphibian mucociliary organoids and cell based approaches have proven to be a 
+powerful model for understanding human airway diseases 
+\cite{walentekXenopusEpidermalEndodermal2021, walentekWhatWeCan2017, dubaissiEmbryonicFrogEpidermis2011}, 
+as the cell types, emergent self-organization, 
+and tissue level function is highly conserved between the two systems. Beyond these biomedical 
+contexts, materials science and biorobotics approaches leverage
+the native properties of living cells toward novel bioengineering goals, like 
+the guidance of self-organizing dynamics
+\cite{blackistonCellularPlatformDevelopment2021a, kriegmanKinematicSelfreplicationReconfigurable2021a}, 
+functional synthetic-biotic integration 
+\cite{liMaterialengineeredBioartificialMicroorganisms2023, ramanBiofabricationLivingActuators2024, ricottiBiohybridActuatorsRobotics2017}, 
+and the construction of novel morphologies 
+\cite{yapNecroboticsBioticMaterials2022, kriegman2020xenobots, bhattaramAggreBotsConfiguringCiliaBots2025}. 
+
+A further challenge in biological research remains the hyperspace of experimental variables that can 
+be investigated in tandem. Beyond transcriptional networks which can be interrogated with genetic and 
+pharmacological approaches, many cells and tissues also respond to mechanical cues, vibroacoustic stimuli, 
+temperature, exogenous or endogenous electric fields, pH, reactive oxygen species, and other physiological 
+signals, to name only a subset. Tuning these stimuli in real-time, alone or in combination, incurs significant 
+labor cost, and existing automated platforms implement only a subset of these stimuli—often in experimental 
+environments not suitable for both cells and organism-scale experiments, as in the case of microfluidics 
+systems 
+\cite{chen3DprintedMicrofluidicDevices2016, repec:nat:natcom:v:14:y:2023:i:1:d:10.1038_s41467-022-35619-1}.  
+Moreover, 
+the majority of laboratory automation still requires manual stimulus scheduling 
+by a human operator 
+\cite{baiPlatformKnowledgeGraph2022, antoniosCurrentStateLaboratory2021}, 
+limiting throughput even when hardware is available. Closed-loop machine 
+learning approaches can address both challenges: not only automating stimulus 
+delivery, but also meaningfully participating in the experimental design 
+process itself through Bayesian optimization and active learning 
+\cite{darvishORGANARoboticAssistant2025, seungQueryCommittee1992, 
+jonesEfficientGlobalOptimization, settlesActiveLearningLiterature, 
+shahriariTakingHumanOut2016}. Rather than simply fitting models to existing 
+data, active learning algorithms strategically select the most informative 
+experiments to perform, achieving strong model performance with relatively 
+small datasets---an important advantage in laboratory settings where data 
+collection is costly and experiments are time-intensive 
+\cite{freedmanEconomicsReproducibilityPreclinical2015}. The active learner we 
+deploy here has a minimal proof-of-principle design, which seeks to execute 
+experiments whose outcomes are highly uncertain, and thus efficiently 
+elucidates a dose-response curve.
+
+In the proceeding, we instantiate this framework in hardware and software. We first present the physical 
+architecture of MOMbot, detailing its multimodal stimulus integration, imaging infrastructure, and data 
+management pipeline. We then report four experiments that collectively validate each intervention modality---vibrational 
+assembly of functional organoids from dissociated cells, automated chemical perturbation of 
+motile organoids, thermal modulation of embryonic developmental rate, and a proof-of-principle closed-loop 
+active learning campaign targeting an electrical to cellular dose–response relationship. Together, these 
+demonstrations establish both the physical versatility of the platform and the feasibility of autonomous, 
+information-seeking experimentation in biological discovery.
+
+
+\section{Results}
+
+\subsection{System Workflow}
+The following is a description of MOMbot’s experimental workflow from the perspective of a 
+wet-lab scientist (herein the MOMbot “operator”). 
+
+After sample preparation (see Methods~\ref{sec:wetware}), a human operator loads biomaterial into 
+individual MOMbot dishes, which can be experimented upon individually or in parallel 
+(Figure~\ref{fig:overview_fig}a). The operator then provisions the newly loaded dishes for the onboard 
+software via a networked user interface, accessible locally or remotely, where the choice 
+is made to expose the dish for AI-designed or human specified interventions. Following 
+software initiation, images are collected at AI or human operator defined capture rates, 
+and interventions are delivered via the station’s stimulus hardware with open or closed-loop 
+scheduling (Figure~\ref{fig:overview_fig}b).  In the case of closed-loop scheduling, the remote AI observes the 
+biomaterial in real-time, and uses observable behaviors to decide upon interventions (Figure~\ref{fig:overview_fig}c). 
+Experimental data accumulates (Figure~\ref{fig:overview_fig}d) in both human operator and AI designed experiments, 
+and upon completion of each experiment dishes are collected for disposal and replaced allowing 
+the experimental pipeline to repeat as necessary.
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig2_hardware.png}
+    \caption{Experiment station and stimulus overview. a) Two high-resolution cameras sit 
+    above the center of each experiment dish, enabling imaging of single cells, organoids,
+    and mm to cm sized organisms (see Methods Section~\ref{sec:imaging}). 
+    b) MOMbot is equipped with a gantry
+    carrying a liquid handling system, a pipette tip dispenser, chemical reservoirs, and a pipette
+    tip discard bin, for semi-autonomous chemical delivery (see Methods Section~\ref{sec:chemical_delivery}).
+    c) Each chamber is capable of mechanical vibrations in a range from 7-200Hz at user specified
+    amplitudes (see Methods Section~\ref{sec:vibration}).
+    d) Dishes in each chamber support electrode-lined inserts to independently modulate
+    electrical fields of user defined cardinal directions and intensities (see Methods Section~\ref{sec:electrical}).
+    e) Each chamber's temperature can be independently modulated from 4C to 30C, enabling
+    speeding and slowing of biological development (see Methods Section~\ref{sec:temperature}). 
+    f) All of these capabilities are integrated into a single hardware device, each with two 
+    experimental dishes (MOMbot houses 5 of these stations).}
+    \label{fig:hardware_fig}
+\end{figure}
+
+\subsection{Experiments}
+
+To demonstrate the hardware, software, and wetware capabilities of the MOMbot platform, 
+four classes of experiments were completed to validate the integrated system architecture 
+and active learner capabilities for autonomous experimentation. First, the vibroacoustic 
+capabilities (Figure~\ref{fig:hardware_fig}c) of the platform are validated by automatically and mechanically 
+aggregating populations of loose \textit{Xenopus laevis} ectodermal stem cells into dense clusters, 
+which then form spheroids and self-organize into functional mucociliary organoids, 
+demonstrating a novel autonomous organoid manufacturing method from uniformly distributed 
+fields of cells (Figure~\ref{fig:vibe_fig}). In the same experiment the single-cell resolution of the 
+system’s imaging hardware (Figure~\ref{fig:hardware_fig}a) is highlighted. Second, the system’s chemical 
+delivery mechanism (Figure~\ref{fig:hardware_fig}b) semi-automatically delivers hydrogen peroxide to motile 
+organoids, whose behavioral response varies depending on dosage. Third, \textit{Xenopus} embryonic 
+development rate is modulated using the system’s temperature modulation (Figure~\ref{fig:hardware_fig}e,
+Figure~\ref{fig:chem_temp_fig}b).
+Fourth and finally, an active learning algorithm automatically carries out experiments on 
+single self-motile organoids in a “hello, world” research agenda to discover the relationship 
+between electrical stimulus and organoid velocity (Figure~\ref{fig:overview_fig}c). As a proof-of-principle, the 
+active learning algorithm autonomously concentrates experiments near the region of maximal 
+outcome uncertainty in the dose-response landscape, achieving more informative coverage of 
+the response function than undirected uniform sampling of the parameter space (Figure~\ref{fig:active_learner_fig}). 
+
+\subsection{Integrated Hardware Capabilities}
+
+To validate the imaging capabilities of the system, populations of 15,000-20,000 deep ectodermal 
+cells, collected and chemically disaggregated from developing \textit{Xenopus laevis} embryos at the 
+blastula stage (NF stage 9), were deposited into a dish containing 10ml of 0.75x Marc’s 
+Modified Ringers (MMR). The system's onboard optics can resolve single cells (Figure~\ref{fig:vibe_fig}a–c), 
+enabling segmentation and tracking of long-term aggregation dynamics. Across 8 successive 
+hours of imaging, cells in contact with neighbors formed into aggregates of increasing size 
+(Figure~\ref{fig:vibe_fig}d–e), eventually forming three dimensional spheroids. 
+
+Vibroacoustic signals have been shown to have cell intrinsic effects via mechanosensitive 
+and cytoskeletal mechanisms, as well as spatial applications via acoustic wells 
+\cite{kimVibrationalStressAffects2020, guoControllingCellcellInteractions2015}. 
+To demonstrate the vibrational capabilities, we loaded two additional batches of loose cells, 
+each initialized in a scattered, uniformly distributed arrangement. One dish served as an 
+untreated control, while the other received several iterations of vibrational stimulus at
+various frequencies between 40 and 70Hz at maximum amplitude (see Supplemental Materials
+for vibration parameters). The control dish remained scattered over the observation period, 
+while in the vibration-treated dish, cells were mechanically pushed into denser clusters, 
+producing a distribution of aggregate sizes (measured in pixels²) shifted toward larger 
+aggregates compared to the control (Figure~\ref{fig:vibe_fig}f). Approximately 48 hours after vibrational 
+treatment, the aggregates in the treated dish had formed organoids that became spontaneously 
+motile (Figure~\ref{fig:vibe_fig}g), demonstrating a new automated method for manufacturing 
+motile organoids from loose cells.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig3_imaging_and_vibration.png}
+    \caption{Imaging and vibration results. 
+    a) Raw image from MOMbot chamber. 
+    b) Cropped raw image of loose deep ectodermal \textit{Xenopus} cells. 
+    c) Contrast-adjusted and segmented image, displaying single-cell segmentation ability. 
+    d) Cell aggregation over 8 hours. 
+    e) Distribution of cell aggregate sizes over time. 
+    f) Proof-of-principle vibration study: starting with initially uniformly scattered 
+    loose cells (t=0), do nothing (middle-left, t=8h) as a control and repeatedly vibrate 
+    the cells into larger clusters where they can aggregate (right, t=8h). Observe 
+    differing distributions of aggregate sizes. 
+    g) Time sequence of vibration 
+    (left to right): pre-vibration uniformly distributed loose cells; post-vibration densely 
+    clustered cells; organoids form after aggregation; organoids become motile after many hours.}
+    \label{fig:vibe_fig}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig4_chemical_and_temperature.png}
+    \caption{Chemical and temperature experiment results.
+        a) Organoid ciliary response to low (98µM) and high (980µM) doses of reactive oxygen species. 
+        b) Thermal interventions speed and slow \textit{Xenopus} development (N=1 per temperature).}
+    \label{fig:chem_temp_fig}
+\end{figure}
+
+To validate 
+the chemical delivery system, we semi-automatically delivered hydrogen peroxide at two 
+concentrations, 98µM and 980µM, to motile organoids (n=3 per concentration) and tracked
+their velocity over time (Figure~\ref{fig:chem_temp_fig}a). Organoids exposed to the low concentration actually 
+increased their average velocity relative to baseline. Organoids exposed to the high 
+concentration exhibited a marked decrease in velocity and did not recover over the 
+observation period. We note the small sample size (n=3 per condition); these results serve 
+as a proof-of-principle demonstration of the chemical delivery hardware rather than a 
+definitive characterization of H2O2-velocity dose-response.
+
+To demonstrate the system’s temperature control as a thermal interface to the living material, 
+we loaded individual wild-type \textit{Xenopus} embryos (n=1 per condition) into dishes held at 14\textdegree C, 
+16\textdegree C, 18\textdegree C, 20\textdegree C, and 22\textdegree C, and tracked their developmental progression using Nieuwkoop-Faber 
+(NF) staging over time (Figure~\ref{fig:chem_temp_fig}b). Embryos at higher temperatures developed 
+faster, reaching 
+later NF stages earlier than those at lower temperatures, consistent with the well-established 
+relationship between temperature and developmental rate in \textit{Xenopus}. These results confirm that 
+MOMbot's thermal modulation system can reliably speed and slow embryonic development across the 
+accessible temperature range.
+
+\subsection{Autonomous Experimentation}
+
+For the autonomous experimentation, we reduced the experiment search space to a single 
+modality — DC electrical fields at fixed current (20 mA) and fixed E-field angle (270°) — with 
+stimulation duration $d$ as the sole free parameter, discretized over 300 candidates spanning 
+1 to 300 seconds (see Methods, Section~\ref{sec:obs_space}). We similarly compressed MOMbot's 
+high-dimensional camera stream — 9152$\times$6944 pixel RGB images acquired every five 
+seconds — to a single scalar observation: the motile organoid's velocity averaged over a 
+10 minute time period before and after the electrical intervention. The choice of velocity 
+as the summary statistic is to some degree arbitrary, but it constitutes a biologically 
+relevant behavioral readout and lends itself naturally to characterizing the relationship 
+between organoid behavior and the applied stimulus.
+
+The research objective was broadly to establish a relationship between organoid motility 
+and DC electrical stimulation duration (Figure~\ref{fig:active_learner_fig}A). The experimental 
+loop proceeded as follows (Figure~\ref{fig:active_learner_fig}B): an operator loads 10 organoids 
+into 10 separate dishes; software extracts the pre-intervention velocity ($v_\text{pre}$) from 
+the image stream of each chamber; a $k$-nearest-neighbor variance estimator (based on a 
+polynomial regression model, see Methods, Section~\ref{sec:software_arch}) selects the 
+candidate duration $d^*$ which yielded the highest predicted outcome variance; the intervention 
+is dispatched to and executed by the hardware; and the resulting post-intervention velocity 
+($v_\text{post}$) is appended to the training set for the next selection step (see Methods, 
+Section~\ref{sec:software_arch}). The models were given a “warm start” of 29 previous organoids’ 
+experiment data which were intervened by electrical stimuli durations which were uniformly 
+randomly generated from the search space.
+
+
+The active learning campaign comprised 55 effective experiments across 8 rounds, 
+warm-started with 29 organoids whose stimulation durations were drawn uniformly at 
+random from the search space. Between rounds, an operator manually reviewed camera 
+footage to screen for hardware malfunctions; electrode ring inserts were found to 
+have failed to deliver the specified electric field in 25 of the 80 experiments, 
+and the data from those experiments were excluded from future rounds. The remaining 
+55 valid active-learner experiments, combined with the 29 randomly sampled durations 
+and 37 human-selected durations collected during system development, yielded a full 
+dataset of $n = 121$ electrically-intervened organoids (Figure~\ref{fig:active_learner_fig}C-i,ii).
+
+
+To evaluate the effectiveness of the active learner, we adopted the LD$_{50}$ — the 
+stimulation duration at which approximately 50\% of organoids lose motility — as a 
+post-hoc summary of the dose–response relationship accumulated over the course of the 
+campaign. Fitting logistic regression to the full dataset — intervention duration versus 
+binary motility outcome — produced an LD$_{50}$ estimate of 148 seconds 
+(Figure~\ref{fig:active_learner_fig}C-iii). A uniform-subsample bootstrap, 
+which resamples equal numbers of organoids from six duration bins to guard against 
+imbalanced coverage across the search space, returned a 95\% confidence interval of 
+[139s, 171s] (Figure~\ref{fig:active_learner_fig}C-iv), confirming that the point 
+estimate is stable across the range of observed durations. We validated this result 
+on multiple choices of bin sizes. 
+
+To assess whether the algorithm sampled the experiment space more efficiently than 
+naive sampling, we compared the durations it proposed against the expected distance 
+to the LD$_{50}$ under uniform random experiment selection. To avoid circularity, 
+we re-estimated the LD$_{50}$ used for this comparison using only the non-active-learner 
+data (random and human-selected durations). The learner's proposed durations were 
+located closer to the LD$_{50}$ than the analytically computed expected distance under 
+uniform sampling (one-sided one-sample $t$-test, $p < 0.01$; Figure~\ref{fig:active_learner_fig}C-v,vi), 
+confirming that the algorithm preferentially concentrated experiments near the region of 
+maximum outcome uncertainty, as intended by the acquisition function. If the first round 
+of experimentation is excluded from this comparison (i.e. the first $n=7$ algorithmically 
+selected experiments), the latter $n=48$ experiments’ durations are significantly closer 
+to the estimated LD50 ($p < 0.0001$), suggesting iterative improvement across experiment 
+rounds. 
+
+Taken together, these results constitute a proof-of-principle demonstration of a 
+closed-loop robot scientist for biological experimentation. Without human guidance 
+over experiment selection, the active learner autonomously steered MOMbot toward a 
+more sample efficient characterization of the electrical dose–response behavior of 
+organoids than random sampling would have achieved.
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth, height=\textheight, keepaspectratio]{figures/fig5_active_learner.png}
+\end{figure}
+
+% \clearpage
+\noindent\captionof{figure}{Overview of proof-of-principle autonomous experimentation.
+    a) i) Closed-loop experimentation involves iterative experiment selection, execution, and
+    model updates.
+    ii) An active learning based algorithm can seek out experiments with high expected information gain.
+    b) Overview of information flow.
+    i) New biological material is loaded into an experiment chamber by an operator.
+    ii) Images of the biological material are uploaded to a shared Dropbox folder which
+    facilitates communication between MOMbot and a software system which can remotely control MOMbot.
+    iii) Our active learner extracts an initial velocity from the raw data, and
+    iv) samples a reduced search space consisting of electric field durations.
+    v) We feed candidate experiments and initial velocities into a simple regression model
+    to predict the outcome (post-intervention velocity) for a given initial condition/candidate
+    experiment pair.
+    vi) A variance model estimates the uncertainty of the predictive model's estimate,
+    and the candidate experiment which maximizes this estimate is the candidate chosen
+    for execution on MOMbot.
+    c) i) The total dataset accumulated on MOMbot consisted of $n=121$ independent experiments
+    conducted on motile organoids, where $n=29$ electrical durations were randomly generated,
+    $n=55$ were generated by our active learner, and $n=37$ were generated by humans during system testing.
+    ii) Organoid velocities prior to intervention (left), and after intervention (right);
+    post-intervention deaths were hand-labeled (right, red) if velocity=0 for the remainder
+    of the observation period after the stimulus ended.
+    iii) The LD50 estimate generated from the entire dataset.
+    iv) A bootstrap confidence interval estimate generated from uniform sampling validates the LD50 estimate.
+    v) The $n=55$ active learner's samples were located nearer to the high uncertainty range than random sampling.
+    vi) The average distance to the estimated LD50 of active learner samples (blue) is
+    less than uniformly selected samples (orange) ($p<0.01$, 1-sample t-test).
+    }
+\label{fig:active_learner_fig}
+
+\section{Discussion}
+
+Despite the decades of progress in closed-loop laboratory systems, biology has lacked a platform capable 
+of systematically and autonomously discovering how combined physical stimuli influence the self-organizing 
+dynamics of multiscale living systems. By integrating four distinct intervention modalities, the ability 
+to image biological systems from single cells to vertebrate model organisms, and an active learning 
+algorithm which intelligently selects and executes experiments, MOMbot addresses this gap. Here we 
+discuss possible extensions of the system, conceptual drivers of the development of systems of its 
+kind, and broader implications of such a system for synthetic developmental biology.
+
+AI and machine learning are rapidly reshaping biological discovery at the scientific frontier. 
+Beyond their established role in analyzing large-scale imaging and ‘omics datasets, these approaches 
+are poised to drive not only downstream data analysis but also the generation, design, and automated 
+testing of novel experiments across subfields like evolution, development, bioengineering, stem cell 
+biology, aging, and synthetic biology. To advance this vision, the robotic scientist platform 
+described herein is both scale-free and organism-agnostic. The optics, arena configuration, and 
+software architecture described here can be readily extended—without modification—to established 
+model systems including \textit{C. elegans}, \textit{Drosophila}, zebrafish, and axolotl. With the addition of CO\textsubscript{2} 
+control and off-the-shelf microfluidic components, the system can also be adapted to in vitro platforms, 
+including cultured cell lines, human organoids 
+\cite{kimHumanOrganoidsModel2020}, 
+cancer spheroids \cite{ishiguroTumorderivedSpheroidsRelevance2017}, 
+and organ-on-chip systems \cite{ingberHumanOrgansonchipsDisease2022}. 
+More broadly, the principles demonstrated here—integrated 
+hardware/software/wetware design, synchronized data pipelines, systematic exploration of 
+experimental variability, and closed-loop hypothesis testing—offer a turnkey framework applicable 
+across diverse areas of biological research.
+
+
+MOMbot’s software architecture exposes an explicit layer for hardware control, leaving the 
+“intelligence layer” highly modular and iterable. Our active learner was implemented quickly 
+and consumed few computational resources; more advanced active learning algorithms and machine 
+learning models can be easily swapped in. Predictive models exist on a spectrum of computational 
+power, from simple regression models (as we use here) to ensembles of diverse and high-power 
+autoregressive video models (for example). Additionally, the current age of AI affords new 
+possibilities: LLM-based systems that choose experiments by synthesizing a wide array of data 
+sources (e.g. past experimental data, other relevant datasets, existing literature), can take 
+abstract language-specified research goals as input, or adaptively reconfigure experimental 
+design \cite{smithUsingGPT5drivenAutonomous2026, swansonVirtualLabAI2025}. It’s currently unclear how these systems 
+will perform, or even by what metrics 
+they should be evaluated. In the future, we intend to iterate on various intelligence 
+architectures on MOMbot. 
+
+Furthermore, closing the loop on a laboratory robot precipitates questions about embodied artificial 
+intelligence and the experimental nature of cognition and intelligence itself. Active learning methods 
+tend to align with the framework of predictive processing \cite{ciriaPredictiveProcessingCognitive2021} 
+and active inference \cite{fristonActiveInferenceLearning2016}, wherein 
+cognitive agents seek to minimize surprise by taking actions which resolve uncertainty. Closed–loop and 
+high throughput platforms, in addition to advancing scientific understanding, could serve as uniquely 
+suitable testbeds for advancing novel AI methodologies like continual learning, reinforcement learning, 
+the automatic construction of world models, and other open questions in embodied artificial intelligence. 
+
+As the cost of laboratory hardware falls and the ability and scale of AI grows, we envision a 
+proliferating class of intelligent laboratory robots which continually formulate, test, and 
+revise biological hypotheses in service of human-specified research agendas. Modular platforms 
+like MOMbot can scale experiments across diverse biological substrates in parallel, which is 
+immensely synergistic with computational advances. We view this research and engineering as 
+being positioned at the beginning of a long-term collaboration between human creativity and 
+machine intelligence, whose implications for biology and medicine remain to be seen. 
+
+\section{Methods}
+
+\subsection{Hardware System Architecture}
+
+The integrated system takes up a 6ft by 6ft footprint in the lab space. MOMbot’s primary 
+workspace is encased by a protective enclosure, with two doors that remain locked during 
+the system’s usage. The encasing protects lab technicians from the high-velocity gantry 
+system. MOMbot’s workspace contains 5 stations (Section~\ref{sec:one_station}), each with 2 experiment 
+dishes (see Figure~\ref{fig:supp_overview}c), a pipette tip dispenser (Figure~\ref{fig:supp_gantry}d), a
+liquid reservoir (Figure~\ref{fig:supp_gantry}c), and a pipette tip discard bin (Figure~\ref{fig:supp_gantry}b). 
+Underneath MOMbot’s primary workspace, a chiller unit, a housing unit for electrical wiring, 
+and a housing unit for compute and networking (Figure~\ref{fig:supp_panel}) are all stored
+(Figure~\ref{fig:supp_overview}a, bottom). On the front of MOMbot is a user interface panel with 4
+buttons, a hardware override switch which forces the doors to be open-able and the gantry to 
+shut off, and a toggle switch for resetting the system with a power cycle (Figure~\ref{fig:supp_operator}). 
+The Start button starts the system, the Emergency Stop button cuts power to the system’s hardware, 
+and the Service button unlocks MOMbot’s doors to allow an operator access to the workspace. 
+
+\subsubsection{One station}\label{sec:one_station}
+
+A single MOMbot station is an integrated unit consisting of two independent experimental 
+dishes (Figure~\ref{fig:supp_overview}b, \ref{fig:supp_station}). Each station can modulate a single temperature and vibration 
+value for both of its dishes. Otherwise, each dish can independently receive liquid delivery 
+and control electrical stimulus. Each station has a lid containing ambient LED lighting and 
+two cameras, one positioned above each of the two dishes. The station lid contains a Raspberry 
+Pi 5 (RPi5) computer and a custom PCB to network the RPi5, the two cameras, and the ambient LEDs. 
+The bottom of the station contains a voice coil (to provide vibrational stimulus), a thermal
+plate connected to the system’s chiller, a custom PCB to facilitate the electrical stimulus, 
+and a Raspberry Pi Zero (RPi0) computer to control each of these hardware components. The 
+RPi0 and the RPi5 are connected through a physical UART backchannel, and both are networked 
+to an aggregate network switchboard which connects to the Mombot Core PC (Figure~\ref{fig:supp_lid}). 
+
+\subsubsection{Imaging}\label{sec:imaging}
+
+Each station lid on MOMbot consists of two high-resolution (64MP Hawkeye Arducam) cameras 
+which image both dishes on the station (Figure~\ref{fig:supp_lid}). The cameras are embedded in 
+a custom PCB within the station’s lid. The cameras sit 5.2 centimeters above the temperature 
+plate, with an Alstar 0.5x focal reducer sitting 0.33 centimeters in front of the camera. 
+LEDs inside the lid casing illuminate the dishes during imaging through a white acetal sheet 
+diffuser. The Arducam takes 9152x6944 resolution, ~7.4MB images in JPEG format (~80MB raw). 
+We chose to compress images at the edge due to network bandwidth constraints. 
+
+\subsubsection{Chemical delivery system}\label{sec:chemical_delivery}
+
+The chemical delivery system consists of two coupled components: a Zaber LC40 dual motor 
+gantry system and a Hamilton pipetting system (Figure~\ref{fig:supp_gantry}). The gantry system 
+can move in the XYZ plane, and the pipette system can move the pipette in the Z axis. When 
+a hardware command requests a chemical stimulus to be delivered to one of the dishes, the 
+wet lab workflow is the following: 1) an indicator light on the system’s light tower 
+indicates a service is needed, and the relevant station’s lid indicates it needs to be 
+removed, 2) an operator opens the system’s doors, removes the lid (imaging is paused during 
+this period), closes the doors, presses start, 3) the gantry acquires a pipette tip at the 
+dispenser, ingests the requested volume of chemical from the reservoir, the chemical is 
+dispensed into the requested dish, the pipette tip is discarded in the discard bin, and the 
+gantry returns to a resting state, and finally 4) the operator opens the doors, replaces the 
+lid, closes the door, and presses start to continue the system’s “normal” operation. 
+
+\subsubsection{Vibration}\label{sec:vibration}
+
+Each station delivers vibration stimuli via a linear voice coil motor (LVCM) manufactured 
+by Monitcont (model number LVCM-044-032-02), driven by the bottom PCB's control software 
+(Figure~\ref{fig:supp_vibration}). Four music-wire steel dampener springs (spring constant $k = 5.6\,\text{lbf/in}$) 
+mechanically isolate vibrations to each station. The stimulus is parameterized by frequency 
+(integer-valued, 7--200 Hz) and amplitude ($A \in [0, 1]$). The voltage applied to
+the voice coil is $V = A \cdot V_{\max}(f)$, where $V_{\max}$ is
+the piecewise frequency-dependent maximum voltage curve:
+
+\[
+V_{\max}(f) = \begin{cases}
+0.0565f + 0.1043, & 7 \leq f \leq 30 \\
+0.21f - 4.5, & 30 < f \leq 50 \\
+0.024f + 4.8, & 50 < f \leq 175 \\
+9, & 175 < f \leq 200
+\end{cases}
+\]
+
+A vibrometer was used to test the worst-case vibration leakage between stations, and stations 
+were found to displace at less than 4\% of the vibrating station. 
+
+
+\subsubsection{Temperature}\label{sec:temperature}
+A Thermorack 800 chiller unit is housed underneath Mombot’s primary workspace (Figure~\ref{fig:supp_overview}a). 
+Tubing is run from the chiller and through each station’s cold plate. One coolant line is used for 
+the entire system, and each station’s temperature is modulated independently by a thermoelectric cooler 
+(TEC), which is controlled by the bottom PCB. The TEC sits between a heat sink (which coolant runs 
+through) and the aluminum plate which petri dishes are loaded onto. The allowable range of temperatures 
+for each station is between 1\textdegree C and 30\textdegree C with a step size of 1\textdegree C. System testing confirmed each station 
+could reach the 1\textdegree C setting from the 30\textdegree C setting in under 3 minutes.
+
+\subsubsection{Electrical}\label{sec:electrical}
+A custom removable electrode ring (Figure~\ref{fig:supp_electrical}, right) contains eight iridium-coated titanium
+electrodes lining the circumference. The electrode ring slots into a pogo pin port on a custom PCB
+breakout board (Figure~\ref{fig:supp_electrical}, left). In the bottom stim apparatus, an RPi0 connects to a more 
+extensive custom PCB which houses the electrical components for modulating each electrode pair 
+independently. The RPi0 houses driver software for the electrode ring. The software can control the 
+direction and the strength of the electric field generated. The field strength ranges between 0 and 
+20 milliamperes, and the direction of the current ranges between 0 and 360 degrees, at 15 degree 
+increments. 
+
+\subsection{Software System Architecture}\label{sec:software_arch}
+
+A collection of software components controls MOMbot to optimize a human-specified objective 
+function. The core intelligence consists of a variance-driven active learning algorithm that 
+selects interventions for new batches. Architecturally, parallel "babysitter" processes manage 
+the lifecycle of every active batch—one babysitter process per active dish. When a new 
+intervention is required, the babysitter spawns an inverse process that computes the pre-intervention 
+velocity, uses it to query the active learning algorithm which chooses an experiment based on 
+forward-predictions from a predictive model, and then writes a structured intervention file that 
+MOMbot then executes on the hardware. The Github repository for this software can be found here: 
+\url{https://github.com/kambielawski/mombot_software/}.
+
+\subsubsection{Communication System}
+
+MOMbot sits physically in a biology laboratory at Tufts University in Medford, MA, while the 
+intelligence software can run remotely. Dropbox is used as the communication interface. At 
+max capacity, Mombot uploads ~20MB/s of image data to a shared Dropbox folder for real-time 
+computing, while the active learner sends hardware commands (in the form of JSON files) to 
+MOMbot that are executed in seconds. The active learning software constantly monitors the 
+Dropbox for MOMbot to upload sensor data (images, temperature logs, etc) which are then 
+processed and responded to with hardware commands. Dropbox is an easy-to-use interface where 
+investigators can 1) watch communication between MOMbot and the active learner in real time, 
+2) use the system without technical knowledge, and 3) have a long-term reliable storage medium 
+and shared workspace for experimental data. Additionally, the Dropbox interface allows the 
+artificial intelligence to run on a HPC cluster, using file transfer to communicate with MOMbot. 
+
+\subsubsection{Observation Space and Search Space}\label{sec:obs_space}
+
+MOMbot’s primary sensors are high-resolution cameras streaming 9152×6944 RGB images (~168.7M float values) 
+every 5 seconds per active batch. These high-dimensional observations are compressed (via a computer 
+vision pipeline) to a single scalar: the motile organoid's velocity. The relevant observational 
+variables are $v_\text{pre}$ (pre-intervention organoid velocity) and $v_\text{post}$ (post-intervention 
+organoid velocity). $v_\text{pre}$ and $v_\text{post}$ were computed as time-averaged instantaneous 
+velocities across 10 minute intervals prior to and after electrical interventions (see Github repository). 
+
+The full theoretical experiment search space spans multiple physical modalities and parameters. 
+We reduced this to a single modality (DC electrical fields at fixed current of 20 mA and fixed 
+angle) and a single free parameter: the duration $d$ of the electrical intervention. The search 
+space is discretized as $d \in \{0, 1000, 2000, \ldots, 300{,}000\}$ ms (i.e., 0 to 300 seconds
+in 1-second increments), yielding 300 candidate interventions per selection step.
+
+
+\subsubsection{Predictive Regression Model}
+
+We use a polynomial regression model to predict post-intervention velocity
+from pre-intervention velocity and intervention duration.
+The raw input vector $\mathbf{x} = [v_\text{pre},\; d]$
+is augmented with nonlinear features to form:
+
+$$\mathbf{x}' = [v_\text{pre},\; d,\; v_\text{pre}^2,\; d^2,\; v_\text{pre} \cdot d]$$
+
+The augmented features are standardized (zero mean, unit variance)
+using a standard scaler fitted on the training data.
+We then fit an ordinary least squares (OLS) linear regression
+on the standardized features to predict $v_\text{post}$:
+
+$$\hat{v}_\text{post} = \beta_0 + \beta_1 v_\text{pre} + \beta_2 d + \beta_3 v_\text{pre}^2 + \beta_4 d^2 + \beta_5 v_\text{pre} \cdot d$$
+
+This formulation captures quadratic effects of both input variables
+and their first-order interaction,
+while remaining computationally inexpensive to fit
+as the training set grows incrementally.
+
+\subsubsection{K-Nearest Neighbor Variance Model}
+
+Of the many approaches to active learning, we use a variance-based approach, wherein 
+new queries are selected based on a variance model \cite{settlesActiveLearningLiterature}.
+To estimate local outcome uncertainty given a candidate experiment $d$ and an initial 
+observation $v_\text{pre}$, we employ a two-stage heteroscedastic variance model 
+\cite{davidianVarianceFunctionEstimation1987,mullerEstimationHeteroscedasticityRegression1987, liitiainenResidualVarianceEstimation2010}. 
+First, residuals are computed from the mean model's training-set predictions:
+
+$$r_i = v_{\text{post},i} - \hat{v}_{\text{post},i}$$
+
+The squared residuals $r_i^2$ serve as pointwise variance estimates.
+A $K$-nearest neighbors (KNN) regressor ($K = 5$, distance-weighted)
+is then fitted to predict $r_i^2$ from the raw (non-augmented) input
+$\mathbf{x} = [v_\text{pre},\; d]$, separately standardized.
+For a candidate query point $\mathbf{x}^*$, the variance estimate is:
+
+$$\widehat{\text{Var}}(v_\text{post} \mid \mathbf{x}^*) = \text{KNN}_5(\mathbf{x}^*)$$
+
+where $\text{KNN}_5$ returns the distance-weighted average
+of the five nearest squared residuals.
+The number of neighbors is clamped to $\min(K, n-1)$ where $n$ is the current training 
+set size, ensuring the model remains valid in early iterations. Notably, the variance 
+model operates on the raw two-dimensional input space rather than the augmented feature 
+space, so that the KNN distance metric reflects proximity in the physically 
+interpretable $(v_\text{pre}, d)$ plane (Figure~\ref{fig:active_learner_fig}b-vi).
+
+\subsubsection{Acquisition Function}
+
+The active learner selects the next experiment by maximizing
+an upper confidence bound (UCB) acquisition function
+that balances variance exploitation with density-based exploration \cite{shahriariTakingHumanOut2016}.
+For a given observed $v_\text{pre}$,
+each candidate duration $d_c$ is scored as follows.
+First, the predicted variance $\hat{\sigma}^2(d_c)$
+is obtained from the KNN variance model.
+Second, a density-based exploration bonus is computed:
+
+$$\rho(d_c) = \frac{1}{\left|\{i : |d_i - d_c| < h\}\right| + 1}$$
+
+where $h$ is a bandwidth parameter (default 50 seconds)
+and the count runs over training-set durations $d_i$.
+This term is large in regions of the duration axis that are sparsely sampled,
+providing an additional exploration incentive beyond the variance signal.
+Both terms are normalized to $[0, 1]$ by dividing by their respective maxima
+across the candidate set, then combined:
+
+$$a(d_c) = \frac{\hat{\sigma}^2(d_c)}{\max_{d'} \hat{\sigma}^2(d')} + \beta \cdot \frac{\rho(d_c)}{\max_{d'} \rho(d')}$$
+
+where $\beta$ (default 0.5) controls the exploration--exploitation tradeoff.
+The selected intervention is $d^* = \arg\max_{d_c} \; a(d_c)$.
+This acquisition function preferentially samples high-uncertainty regions
+of the experimental space while also encouraging coverage
+of unexplored duration ranges,
+even when the variance model has not yet learned
+to assign high uncertainty to those regions.
+
+\subsubsection{Intervention Execution}
+
+Once the active learner selects a duration $d^*$,
+an intervention is constructed specifying a DC electrical stimulation
+at 20 mA, 270° angle, 0 Hz frequency (DC only), and the selected duration.
+The intervention is serialized as a JSON command model and transferred to 
+a “pending” directory in Dropbox which is automatically dispatched to the 
+hardware. After the intervention and a post-observation period, the 
+resulting $v_\text{post}$ is recorded and appended to the training set
+for subsequent iterations.
+
+
+\subsection{Wetware Protocols}\label{sec:wetware}
+
+\subsubsection{Animal husbandry}
+% animal protocol approvals, husbandry, temps, incubator, washes
+
+All experiments described in the current study were performed under the oversight 
+of the Tufts University Animal Care and Use Committee (IACUC). Procedures involving 
+embryos and living animals were reviewed and approved by the IACUC prior to 
+experimentation, certified under protocols M2020-35 and M2025-40 in compliance with 
+institutional, state, and federal ethical standards for animal welfare. Wild type 
+males and females were sourced to generate all biological material in the present 
+study, including embryos, organoids, and stem cell populations according to standard 
+protocols \cite{Sive2010-ct}. Briefly, externally fertilized embryos were de-jellied via a cysteine 
+bath, followed by several washes in 0.1X Marc’s Modified Ringers (MMR, 10x stock: 1M 
+NaCl, 20 mM KCl, 10 mM MgSO4·7H2O, 20 mM CaCl2·2H2O, 50 mM HEPES, pH 7.4). Cohorts of 
+embryos were then raised in a 14 degree incubator, under a 12h/12h light-dark cycle, 
+until they were used for the generation of organoids and stem cells, or placed in the 
+robotic platform for direct experimentation. Embryos were staged according to the \textit{Xenopus} 
+normal table of normal development \cite{Faber1994-pl}.
+
+\subsubsection{Mucociliary organoid generation}
+
+Mucociliary organoids were generated from embryonic sources via the standard \textit{Xenopus} animal cap 
+assay \cite{greenAnimalCapAssay1999}. Cohorts of Nieuwkoop and Faber stage 10 \textit{Xenopus} embryos had their vitelline membranes 
+removed manually with a pair of microsurgery forceps, before being transferred to a petri dish 
+containing 0.75x MMR and 1µg/ml gentamicin, lined with a 1\% agarose substrate.  The animal cap, 
+composed of the topmost pigmented portion of the developing embryo, was then microdissected using 
+surgical forceps, and inverted on the agar substrate, where it was allowed to heal into a spheroid 
+over the course of 1h at room temperature.  The remaining portions of operated embryos were then 
+discarded, while the spheroids were transferred to the robotic platform or stored in a 14\textdegree C 
+incubator until experimentation.  Developing organoids begin as a mass of undifferentiated stem cell 
+tissue, which over the course of three days then self-organizes into a functional mucociliary 
+organoid with motile cilia lining the external surface of the tissue.  Development does not 
+require additional chemical/genetic factors or cell culture media, as the tissue is able to consume 
+maternally loaded yolk-based energy sources over its 10-14 day lifespan. All experiments used single 
+organoids in each station, with media being refreshed daily as needed.
+
+\subsubsection{Epidermal stem cell generation}
+
+All epidermal stem cell populations were harvested from developing \textit{Xenopus} embryos at Nieuwkoop and Faber 
+stage 10. The vitelline membrane of individual embryos were removed with a pair of microsurgery forceps, 
+before being transferred to a fresh 1\% agarose-coated Petri dish containing calcium- and magnesium-free 
+dissociation medium (50.3 mM NaCl, 0.7 mM KCl, 9.2 mM Na\textsubscript{2}HPO\textsubscript{4}, 0.9 mM KH\textsubscript{2}PO\textsubscript{4}, 2.4 mM NaHCO\textsubscript{3}, 1.0 mM edetic 
+acid, pH 7.3) \cite{ariizumiIsolationDifferentiationXenopus2009}.  The animal cap, as described in the section above, was then manually removed and 
+left undisturbed in the dissociation medium for 5 minutes. In this solution, the pigmented outer ectoderm 
+layer remains intact. This layer was carefully separated from the underlying stem cells using surgical forceps 
+and discarded. The remaining tissue was then mechanically agitated by pipetting until it was fully dissociated 
+into single cells. Cells from 30 embryos were pooled to create a combined cell suspension. The pooled cells were 
+collected and transferred into a sterile Eppendorf tube containing 100µl of 0.75× MMR, then gently mixed by 
+pipetting up and down five additional times to produce a uniform stem cell suspension. Using a clean 200µl 
+pipette, the suspension was placed into a station within the robotic platform containing a 1\% agarose-coated 
+Petri dish and 10ml 0.75× MMR. The angle and speed of dispensing determined the final cell density in the dish. 
+After plating, cells were allowed to settle for 1 minute before initiating experiments.
+
+\subsubsection{MOMbot wetware workflow}
+
+Biological experiments using the MOMbot platform began by placing 60mm polystyrene Petri dishes 
+into each station, lined with 3ml of 1.0\% agarose made with 0.1X or 0.75X MMR depending on whether 
+experiments used embryos or organoids/cells respectively.  E-stim inserts were then placed into each 
+Petri dish, which contacted the mainboard via pogo pin connectors and were locked into place mechanically. 
+Agar levels ensured contact between the base of the e-stim insert and the substrate, ensuring even current 
+levels across the surface of the arena. 10ml of 0.1X or 0.75X MMR (for embryos or organoids/cells 
+respectively), pH 7.4 was then added to each station via serological pipette. Biological tissue in the form 
+of single embryos, organoids, or several thousand loose cells, were then deposited into the center of each 
+arena via transfer pipette.  Once loaded, the optics were seated on top of each station, and the experimental 
+temperature was set for each experiment. For experiments running longer than 12h, liquid levels were manually 
+maintained by adding fresh media 2x per day, between image capture events.
+
+Upon completion of an experiment, remaining biological materials were collected, frozen, and stored for 
+institutional biological waste disposal.  Media was discarded, except in cases where chem-stim delivered 
+hazardous chemicals, in which case all remaining media was collected for weekly waste disposal.  Agar coated 
+petri dishes were disposed of in standard mixed waste receptacles.  E-stim inserts were cleaned between each 
+experiment; first by a wash in 70\% ethanol, followed by a wash in distilled water before drying via blotting 
+with Kimwipes. All stations were inspected between experiments to verify no water spilling or egress outside 
+of the e-stim ring and Petri dish.  Any overflow was removed with absorbent towels followed by a wash with 
+distilled water to remove any salt residue.
+
+
+% \bibliographystyle{naturemag}
+% \bibliography{bibliography}
+
+\printbibliography
+
+\clearpage
+\section*{Supplementary Information}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/supplementary/supplementary_1.png}
+    \caption{System overview CAD schematics. a) Schematic for MOMbot system. 6ft x 6ft laboratory layout. Primary workspace (see c) is encased for safe operation of the semi-automated pipette system (in orange; see Figure~\ref{fig:supp_gantry}). b) Top-down view of one station, with two experimental dishes. c) MOMbot primary workspace, consisting of 5 stations. Above the stations, from left to right: pipette tip discard bin, chemical reservoirs, pipette tip dispenser.}
+    \label{fig:supp_overview}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/supplementary/supplementary_2.png}
+    \caption{Gantry/pipette subsystem. a) Hamilton pipetting system, capable of moving in the Z axis. b) Linear gantry rails, capable of moving in the X-Y axes. c) Pipette tip discard bin. d) Chemical reservoirs. e) Pipette tip dispenser.}
+    \label{fig:supp_gantry}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/supplementary/supplementary_3.png}
+    \caption{Station subsystem w/ dimensions. Five of these subsystems operate independently and in parallel in MOMbot's primary workspace.}
+    \label{fig:supp_station}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/supplementary/supplementary_4.png}
+    \caption{Annotated vibration subsystem.}
+    \label{fig:supp_vibration}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/supplementary/supplementary_5.png}
+    \caption{Electrical stim subsystem. Left: CAD schematic of one station, with electrode ring inserts inserted. Right: Electrode ring insert.}
+    \label{fig:supp_electrical}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/supplementary/supplementary_6.png}
+    \caption{Thermal subsystem. Squares under each dish are thermo-electric coolers (TECs). Yellow wire is a thermistor. The station's shared aluminum plate (which experiment dishes sit on) is transparent blue.}
+    \label{fig:supp_thermal}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/supplementary/supplementary_7.png}
+    \caption{Annotated lid subsystem.}
+    \label{fig:supp_lid}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/supplementary/supplementary_8.png}
+    \caption{Front Panel. a) Network switchboard integrating signals from all 5 stations. b) Liquid handling controller. c) Core MOMbot PC: Karbon 801 by OnLogic.}
+    \label{fig:supp_panel}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/supplementary/supplementary_9.png}
+    \caption{MOMbot operator panel. The green ``Start'' button (top-left) puts MOMbot into a default state, with doors locked and gantry system active. The Emergency Stop button (top-right) kills power to the system in case of emergency. The ``Service'' button (middle-left) puts MOMbot into a service mode, wherein MOMbot's doors unlock and the gantry system is disabled, for safe operator access to the stations in the primary workspace. The Door override switch (bottom-left) can allow the operator access to the inner workspace; this switch also kills power to the gantry system for safe access. The reset toggle (bottom-right) is triggered to reboot the system if it is powered off.}
+    \label{fig:supp_operator}
+\end{figure}
+
+\end{document}
