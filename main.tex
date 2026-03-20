@@ -712,7 +712,7 @@ A polynomial regression model predicts post-intervention velocity from pre-inter
 velocity ($v_\text{pre}$) and a candidate intervention duration ($d$). The raw input vector
 $\mathbf{x} = [v_\text{pre},\; d]$ is augmented with nonlinear features to form:
 
-$$\mathbf{x}’ = [v_\text{pre},\; d,\; v_\text{pre}^2,\; d^2,\; v_\text{pre} \cdot d]$$
+$$\mathbf{x}' = [v_\text{pre},\; d,\; v_\text{pre}^2,\; d^2,\; v_\text{pre} \cdot d]$$
 
 The augmented features are standardized (zero mean, unit variance) using a standard scaler
 fitted on the training data. We then fit an ordinary least squares (OLS) linear regression
@@ -765,7 +765,7 @@ sampled, providing an additional exploration incentive beyond the variance signa
 are normalized to $[0, 1]$ by dividing by their respective maxima across the candidate set,
 then combined:
 
-$$a(d_c) = \frac{\hat{\sigma}^2(d_c)}{\max_{d’} \hat{\sigma}^2(d’)} + \beta \cdot \frac{\rho(d_c)}{\max_{d’} \rho(d’)}$$
+$$a(d_c) = \frac{\hat{\sigma}^2(d_c)}{\max_{d'} \hat{\sigma}^2(d')} + \beta \cdot \frac{\rho(d_c)}{\max_{d'} \rho(d')}$$
 
 where $\beta$ ($= 0.5$ in our experiments) controls the exploration--exploitation tradeoff.
 The selected intervention is $d^* = \arg\max_{d_c} \; a(d_c)$. This acquisition function
